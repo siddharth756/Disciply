@@ -7,4 +7,5 @@ export * from './Input.js';
 export * from './MarkToggle.js';
 export * from './Skeleton.js';
 export * from './StatTile.js';
+export * from './ThemeToggle.js';
 export * from './Toast.js';

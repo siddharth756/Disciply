@@ -1,4 +1,4 @@
-import { Check, Circle, MessageSquare, X } from 'lucide-react';
+import { Check, Circle, Flame, MessageSquare, X } from 'lucide-react';
 import type { LogStatus } from '@proof/shared';
 import { MarkToggle } from './MarkToggle.js';
 
@@ -31,33 +31,50 @@ export function HabitRow({
   onOpenNote,
   onOpenDetail,
 }: HabitRowProps) {
+  const rowBorder =
+    status === 'done'
+      ? 'border-[var(--done-border)]'
+      : status === 'missed'
+        ? 'border-[var(--missed-border)]'
+        : 'border-[var(--border)] hover:border-[var(--border-strong)]';
+
   return (
-    <article className="flex flex-col gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 sm:flex-row sm:items-center sm:justify-between">
+    <article
+      className={`flex flex-col gap-3.5 rounded-xl border bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] transition-colors sm:flex-row sm:items-center sm:justify-between ${rowBorder}`}
+    >
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {onOpenDetail ? (
             <button
               type="button"
               onClick={onOpenDetail}
-              className="truncate text-left text-base font-semibold text-[var(--ink)] hover:text-[var(--accent)]"
+              className="truncate text-left text-base font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
             >
               {name}
             </button>
           ) : (
             <h3 className="truncate text-base font-semibold text-[var(--ink)]">{name}</h3>
           )}
-          <span className="tabular-nums shrink-0 rounded-md bg-[var(--surface-subtle)] px-2 py-0.5 text-xs font-medium text-[var(--ink-muted)]">
-            {streak}d streak
+
+          <span
+            className={`tabular-nums inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-0.5 text-xs font-medium ${
+              streak > 0
+                ? 'bg-[var(--done-soft)] text-[var(--done)]'
+                : 'bg-[var(--surface-subtle)] text-[var(--ink-muted)]'
+            }`}
+          >
+            {streak > 0 && <Flame className="h-3 w-3" aria-hidden="true" />}
+            <span>{streak}d streak</span>
           </span>
         </div>
 
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1" aria-label="Last 7 days">
             {stripDays.map((d) => (
               <span
                 key={d.date}
                 title={`${d.date}: ${d.status ?? 'unmarked'}`}
-                className={`inline-flex h-5 w-5 items-center justify-center rounded ${
+                className={`inline-flex h-5 w-5 items-center justify-center rounded-[4px] transition-colors ${
                   d.status === 'done'
                     ? 'bg-[var(--done)] text-[var(--done-ink)]'
                     : d.status === 'missed'
@@ -66,11 +83,11 @@ export function HabitRow({
                 }`}
               >
                 {d.status === 'done' ? (
-                  <Check className="h-3 w-3" aria-hidden="true" />
+                  <Check className="h-3 w-3 stroke-[2.5]" aria-hidden="true" />
                 ) : d.status === 'missed' ? (
                   <X className="h-3 w-3" aria-hidden="true" />
                 ) : (
-                  <Circle className="h-2 w-2 opacity-40" aria-hidden="true" />
+                  <Circle className="h-1.5 w-1.5 opacity-40" aria-hidden="true" />
                 )}
               </span>
             ))}
@@ -82,10 +99,10 @@ export function HabitRow({
               disabled={disabled}
               onClick={onOpenNote}
               aria-label={note ? `Edit note for ${name}` : `Add note for ${name}`}
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-md px-2 text-xs text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] disabled:opacity-50"
+              className="inline-flex min-h-[32px] items-center gap-1.5 rounded-md border border-transparent px-2 text-xs text-[var(--ink-muted)] transition-colors hover:border-[var(--border)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)] disabled:opacity-50"
             >
-              <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="max-w-[140px] truncate">{note || 'Note'}</span>
+              <MessageSquare className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="max-w-[160px] truncate">{note || 'Add note'}</span>
             </button>
           )}
         </div>

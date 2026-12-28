@@ -13,7 +13,7 @@ export function Input({ label, error, id, className = '', ...props }: InputProps
   return (
     <div className="flex flex-col gap-1.5">
       {label && (
-        <label htmlFor={inputId} className="text-sm font-medium text-[var(--ink)]">
+        <label htmlFor={inputId} className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
           {label}
         </label>
       )}
@@ -21,8 +21,8 @@ export function Input({ label, error, id, className = '', ...props }: InputProps
         id={inputId}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errorId : undefined}
-        className={`min-h-[44px] w-full rounded-lg border bg-[var(--surface)] px-3.5 py-2 text-base text-[var(--ink)] placeholder:text-[var(--ink-muted)] ${
-          error ? 'border-[var(--missed)]' : 'border-[var(--border)]'
+        className={`min-h-[44px] w-full rounded-lg border bg-[var(--surface)] px-3.5 py-2 text-sm text-[var(--ink)] shadow-[var(--shadow-xs)] transition-colors placeholder:text-[var(--ink-muted)]/70 focus:border-[var(--accent)] ${
+          error ? 'border-[var(--missed)]' : 'border-[var(--border)] hover:border-[var(--border-strong)]'
         } ${className}`}
         {...props}
       />

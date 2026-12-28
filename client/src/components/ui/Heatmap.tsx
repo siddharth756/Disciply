@@ -46,7 +46,6 @@ export function Heatmap({ days }: HeatmapProps) {
     }
   }, [days]);
 
-  // Group into Sunday-start columns
   const columns: Array<Array<HeatmapDay | null>> = [];
   if (days.length > 0) {
     const firstWeekday = getWeekdayUtc(days[0]?.date ?? '2026-01-01');
@@ -71,16 +70,24 @@ export function Heatmap({ days }: HeatmapProps) {
   return (
     <section
       aria-label="365-day discipline heatmap"
-      className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
+      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:p-5"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="font-display text-base font-bold text-[var(--ink)]">365-Day Wall of Proof</h2>
+        <div>
+          <h2 className="font-display text-base font-bold text-[var(--ink)]">
+            365-Day Wall of Proof
+          </h2>
+          <p className="text-xs text-[var(--ink-muted)]">
+            Tap any square to inspect that day&apos;s evidence
+          </p>
+        </div>
+
         <div className="flex items-center gap-1.5 text-xs text-[var(--ink-muted)]" aria-hidden="true">
           <span>Less</span>
-          <span className="h-3 w-3 rounded-sm border border-[var(--border)] bg-[var(--surface-subtle)]" />
-          <span className="h-3 w-3 rounded-sm bg-[var(--done)]/35" />
-          <span className="h-3 w-3 rounded-sm bg-[var(--done)]/70" />
-          <span className="h-3 w-3 rounded-sm bg-[var(--done)]" />
+          <span className="h-3 w-3 rounded-[3px] border border-[var(--border)] bg-[var(--surface-subtle)]" />
+          <span className="h-3 w-3 rounded-[3px] bg-[var(--done)]/35" />
+          <span className="h-3 w-3 rounded-[3px] bg-[var(--done)]/70" />
+          <span className="h-3 w-3 rounded-[3px] bg-[var(--done)]" />
           <span>More</span>
         </div>
       </div>
@@ -89,49 +96,68 @@ export function Heatmap({ days }: HeatmapProps) {
         365-day heatmap summary: {totalDone} total completions across {activeDaysWithDone} active days.
       </p>
 
-      <div ref={scrollRef} className="mt-3 overflow-x-auto pb-2">
-        <div className="inline-flex flex-col gap-1">
-          <div className="flex gap-1 text-[10px] text-[var(--ink-muted)]">
-            {columns.map((col, idx) => {
-              const firstDay = col.find((c) => c !== null);
-              const dayOfMonth = firstDay ? Number(firstDay.date.split('-')[2]) : 0;
-              const monthIndex = firstDay ? Number(firstDay.date.split('-')[1]) - 1 : -1;
-              const showLabel = firstDay && dayOfMonth <= 7;
-              return (
-                <div key={idx} className="w-3.5 shrink-0 text-left">
-                  {showLabel ? (MONTH_NAMES[monthIndex] ?? '') : ''}
-                </div>
-              );
-            })}
+      <div ref={scrollRef} className="mt-4 overflow-x-auto pb-2">
+        <div className="inline-flex gap-2">
+          {/* Weekday Axis */}
+          <div className="flex flex-col justify-between pt-5 text-[10px] font-medium text-[var(--ink-muted)]" aria-hidden="true">
+            <span className="h-3.5 leading-[14px]" />
+            <span className="h-3.5 leading-[14px]">Mon</span>
+            <span className="h-3.5 leading-[14px]" />
+            <span className="h-3.5 leading-[14px]">Wed</span>
+            <span className="h-3.5 leading-[14px]" />
+            <span className="h-3.5 leading-[14px]">Fri</span>
+            <span className="h-3.5 leading-[14px]" />
           </div>
 
-          <div className="flex gap-1">
-            {columns.map((col, colIdx) => (
-              <div key={colIdx} className="flex flex-col gap-1">
-                {col.map((cell, rowIdx) =>
-                  cell ? (
-                    <button
-                      key={cell.date}
-                      type="button"
-                      onClick={() => setSelected(cell)}
-                      aria-label={`${cell.date}: ${cell.doneCount} of ${cell.activeCount} habits done`}
-                      className={`h-3.5 w-3.5 rounded-[3px] transition-transform hover:scale-110 ${getIntensityClasses(cell)} ${
-                        selected?.date === cell.date ? 'ring-2 ring-[var(--accent)] ring-offset-1' : ''
-                      }`}
-                    />
-                  ) : (
-                    <span key={`empty-${colIdx}-${rowIdx}`} className="h-3.5 w-3.5" aria-hidden="true" />
-                  ),
-                )}
-              </div>
-            ))}
+          <div className="inline-flex flex-col gap-1.5">
+            <div className="flex gap-1 text-[10px] font-medium text-[var(--ink-muted)]">
+              {columns.map((col, idx) => {
+                const firstDay = col.find((c) => c !== null);
+                const dayOfMonth = firstDay ? Number(firstDay.date.split('-')[2]) : 0;
+                const monthIndex = firstDay ? Number(firstDay.date.split('-')[1]) - 1 : -1;
+                const showLabel = firstDay && dayOfMonth <= 7;
+                return (
+                  <div key={idx} className="w-3.5 shrink-0 text-left">
+                    {showLabel ? (MONTH_NAMES[monthIndex] ?? '') : ''}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="flex gap-1">
+              {columns.map((col, colIdx) => (
+                <div key={colIdx} className="flex flex-col gap-1">
+                  {col.map((cell, rowIdx) =>
+                    cell ? (
+                      <button
+                        key={cell.date}
+                        type="button"
+                        onClick={() => setSelected(cell)}
+                        aria-label={`${cell.date}: ${cell.doneCount} of ${cell.activeCount} habits done`}
+                        className={`h-3.5 w-3.5 rounded-[3px] transition-transform hover:scale-110 ${getIntensityClasses(cell)} ${
+                          selected?.date === cell.date
+                            ? 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--surface)]'
+                            : ''
+                        }`}
+                      />
+                    ) : (
+                      <span
+                        key={`empty-${colIdx}-${rowIdx}`}
+                        className="h-3.5 w-3.5"
+                        aria-hidden="true"
+                      />
+                    ),
+                  )}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       </div>
 
       {selected && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-[var(--surface-subtle)] px-3 py-2 text-xs text-[var(--ink)]">
-          <span className="tabular-nums font-medium">{selected.date}</span>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2 text-xs text-[var(--ink)]">
+          <span className="tabular-nums font-semibold">{selected.date}</span>
           <span className="tabular-nums text-[var(--ink-muted)]">
             {selected.activeCount === 0
               ? 'No active habits on this day'

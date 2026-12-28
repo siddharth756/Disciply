@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { Archive, ArchiveRestore, ArrowLeft, Check, Pencil, Trash2, X } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { HabitNameSchema } from '@proof/shared';
@@ -67,7 +68,8 @@ export function HabitDetailPage() {
       <div className="space-y-3">
         <Toast tone="error" message="Habit not found or failed to load." />
         <Button variant="secondary" onClick={() => navigate(-1)}>
-          Go back
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Go back</span>
         </Button>
       </div>
     );
@@ -87,13 +89,20 @@ export function HabitDetailPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex items-center">
+        <Button variant="ghost" onClick={() => navigate(-1)} className="-ml-2">
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          <span>Back</span>
+        </Button>
+      </div>
+
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--ink-muted)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             Started {data.habit.startDate}
             {data.habit.archivedAt ? ' · Archived' : ''}
           </p>
-          <h1 className="font-display mt-0.5 text-2xl font-bold text-[var(--ink)]">
+          <h1 className="font-display mt-1 text-3xl font-bold text-[var(--ink)]">
             {data.habit.name}
           </h1>
         </div>
@@ -106,17 +115,24 @@ export function HabitDetailPage() {
               setRenameOpen(true);
             }}
           >
-            Rename
+            <Pencil className="h-4 w-4" aria-hidden="true" />
+            <span>Rename</span>
           </Button>
           <Button
             variant="secondary"
             loading={updateMutation.isPending}
             onClick={() => updateMutation.mutate({ archived: data.habit.archivedAt === null })}
           >
-            {data.habit.archivedAt ? 'Restore' : 'Archive'}
+            {data.habit.archivedAt ? (
+              <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
+            ) : (
+              <Archive className="h-4 w-4" aria-hidden="true" />
+            )}
+            <span>{data.habit.archivedAt ? 'Restore' : 'Archive'}</span>
           </Button>
           <Button variant="danger" onClick={() => setDeleteOpen(true)}>
-            Delete
+            <Trash2 className="h-4 w-4" aria-hidden="true" />
+            <span>Delete</span>
           </Button>
         </div>
       </header>
@@ -125,8 +141,8 @@ export function HabitDetailPage() {
         <Toast tone="error" message={errorMsg} onDismiss={() => setErrorMsg(null)} />
       )}
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Total Done" value={data.totalDone} />
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile label="Total Done" value={data.totalDone} tone="done" />
         <StatTile label="Current Streak" value={`${data.currentStreak}d`} />
         <StatTile label="Best Streak" value={`${data.bestStreak}d`} />
         <StatTile
@@ -134,21 +150,32 @@ export function HabitDetailPage() {
           value={
             data.windows.all.percentage === null ? 'no data yet' : `${data.windows.all.percentage}%`
           }
+          tone={data.windows.all.percentage !== null ? 'accent' : 'default'}
         />
       </section>
 
-      <section className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <section className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile
           label="7 Days"
-          value={data.windows['7'].percentage === null ? 'no data yet' : `${data.windows['7'].percentage}%`}
+          value={
+            data.windows['7'].percentage === null ? 'no data yet' : `${data.windows['7'].percentage}%`
+          }
         />
         <StatTile
           label="30 Days"
-          value={data.windows['30'].percentage === null ? 'no data yet' : `${data.windows['30'].percentage}%`}
+          value={
+            data.windows['30'].percentage === null
+              ? 'no data yet'
+              : `${data.windows['30'].percentage}%`
+          }
         />
         <StatTile
           label="90 Days"
-          value={data.windows['90'].percentage === null ? 'no data yet' : `${data.windows['90'].percentage}%`}
+          value={
+            data.windows['90'].percentage === null
+              ? 'no data yet'
+              : `${data.windows['90'].percentage}%`
+          }
         />
         <StatTile
           label="Best / Weakest"
@@ -161,7 +188,34 @@ export function HabitDetailPage() {
         />
       </section>
 
-      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+      {/* Weekday Breakdown */}
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:p-5">
+        <h2 className="font-display text-base font-bold text-[var(--ink)]">
+          Consistency by Weekday
+        </h2>
+        <div className="mt-3 grid grid-cols-7 gap-2">
+          {data.weekdays.map((wd) => {
+            const pct = wd.percentage ?? 0;
+            return (
+              <div key={wd.weekday} className="flex flex-col items-center gap-1.5">
+                <div className="flex h-20 w-full items-end justify-center rounded-md bg-[var(--surface-subtle)] p-1">
+                  <div
+                    className="w-full rounded-sm bg-[var(--done)] transition-all duration-200"
+                    style={{ height: `${pct}%` }}
+                  />
+                </div>
+                <span className="text-[11px] font-medium text-[var(--ink-muted)]">{wd.label}</span>
+                <span className="tabular-nums text-[10px] font-semibold text-[var(--ink)]">
+                  {wd.percentage === null ? '—' : `${wd.percentage}%`}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Recent Logs */}
+      <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:p-5">
         <h2 className="font-display text-base font-bold text-[var(--ink)]">Recent Logs</h2>
         {data.logs.length === 0 ? (
           <p className="mt-2 text-sm text-[var(--ink-muted)]">No logs recorded yet.</p>
@@ -176,13 +230,18 @@ export function HabitDetailPage() {
                   )}
                 </div>
                 <span
-                  className={`rounded-md px-2 py-0.5 text-xs font-semibold ${
+                  className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-0.5 text-xs font-semibold ${
                     log.status === 'done'
-                      ? 'bg-[var(--done-soft)] text-[var(--done)]'
-                      : 'bg-[var(--missed-soft)] text-[var(--missed)]'
+                      ? 'border-[var(--done-border)] bg-[var(--done-soft)] text-[var(--done)]'
+                      : 'border-[var(--missed-border)] bg-[var(--missed-soft)] text-[var(--missed)]'
                   }`}
                 >
-                  {log.status}
+                  {log.status === 'done' ? (
+                    <Check className="h-3 w-3" aria-hidden="true" />
+                  ) : (
+                    <X className="h-3 w-3" aria-hidden="true" />
+                  )}
+                  <span>{log.status}</span>
                 </span>
               </li>
             ))}

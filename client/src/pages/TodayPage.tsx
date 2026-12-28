@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { CalendarDays, Plus } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -23,6 +24,13 @@ import {
   Toast,
 } from '../components/ui/index.js';
 
+function getGreeting(): string {
+  const hour = new Date().getHours();
+  if (hour < 12) return 'Good morning';
+  if (hour < 18) return 'Good afternoon';
+  return 'Good evening';
+}
+
 export function TodayPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
@@ -35,7 +43,6 @@ export function TodayPage() {
 
   const timezone = meQuery.data?.timezone ?? 'Asia/Kolkata';
 
-  // Keep track of today's calendar date and roll over automatically at midnight
   const [today, setToday] = useState<string>(() => getTodayInTimezone(timezone));
   const [selectedDate, setSelectedDate] = useState<string>(() => getTodayInTimezone(timezone));
 
@@ -227,27 +234,35 @@ export function TodayPage() {
   const user: UserPublic | undefined = meQuery.data;
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-3">
+    <div className="space-y-6">
+      {/* Header & Editing Window */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--ink-muted)]">
-            {user ? `${user.name} · ${user.timezone}` : 'Daily Check-in'}
+          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>
+              {user ? `${getGreeting()}, ${user.name}` : 'Daily Check-in'} · {selectedDate}
+            </span>
           </p>
-          <h1 className="font-display mt-0.5 text-2xl font-bold text-[var(--ink)]">
+          <h1 className="font-display mt-1 text-3xl font-bold text-[var(--ink)]">
             {selectedDate === today ? 'Today' : selectedDate}
           </h1>
         </div>
 
-        <div className="flex gap-1.5" role="group" aria-label="Editing window">
+        <div
+          className="inline-flex flex-wrap gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 shadow-[var(--shadow-xs)]"
+          role="group"
+          aria-label="Editing window"
+        >
           {editableDates.map((d) => (
             <button
               key={d.date}
               type="button"
               onClick={() => setSelectedDate(d.date)}
-              className={`min-h-[40px] rounded-lg border px-3 text-xs font-medium transition-colors ${
+              className={`min-h-[36px] rounded-lg px-3 text-xs font-medium transition-colors ${
                 selectedDate === d.date
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
               }`}
             >
               {d.label}
@@ -256,31 +271,39 @@ export function TodayPage() {
         </div>
       </header>
 
-      {/* Daily Summary */}
+      {/* Hero Daily Discipline Card */}
       <section
         aria-label="Daily progress summary"
-        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
+        className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:p-5"
       >
-        <div className="flex items-center justify-between text-sm">
-          <span className="tabular-nums font-semibold text-[var(--ink)]">
-            {doneCountForDay} of {totalForDay} done {selectedDate === today ? 'today' : `on ${selectedDate}`}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+              Daily Discipline Score
+            </p>
+            <p className="tabular-nums mt-1 text-base font-semibold text-[var(--ink)]">
+              {doneCountForDay} of {totalForDay} done{' '}
+              {selectedDate === today ? 'today' : `on ${selectedDate}`}
+            </p>
+          </div>
+          <span className="font-display tabular-nums rounded-lg bg-[var(--done-soft)] px-3 py-1 text-xl font-bold text-[var(--done)]">
+            {progressPct}%
           </span>
-          <span className="tabular-nums text-xs text-[var(--ink-muted)]">{progressPct}%</span>
         </div>
-        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
           <div
-            className="h-full rounded-full bg-[var(--done)] transition-all duration-200"
+            className="h-full rounded-full bg-[var(--done)] transition-all duration-300 ease-out"
             style={{ width: `${progressPct}%` }}
           />
         </div>
       </section>
 
       {/* Quick Add Habit */}
-      <form onSubmit={handleAddHabit} className="flex gap-2">
+      <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row">
         <div className="flex-1">
           <Input
             aria-label="Habit name"
-            placeholder="Habit name (Enter to add)"
+            placeholder="Add a habit (e.g. Read 20 pages) — press Enter"
             value={newHabitName}
             maxLength={60}
             disabled={!online || createHabitMutation.isPending}
@@ -288,7 +311,8 @@ export function TodayPage() {
           />
         </div>
         <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
-          Add
+          <Plus className="h-4 w-4" aria-hidden="true" />
+          <span>Add</span>
         </Button>
       </form>
 
@@ -300,7 +324,7 @@ export function TodayPage() {
         />
       )}
 
-      {/* Habit List */}
+      {/* Habit Ledger List */}
       {habitsQuery.isLoading || logsQuery.isLoading ? (
         <div className="space-y-3">
           <Skeleton className="h-24 w-full" />
@@ -319,7 +343,7 @@ export function TodayPage() {
       ) : visibleHabits.length === 0 ? (
         <EmptyState
           title="No active habits yet"
-          description="Type a habit name above and press Enter to start building your proof."
+          description="Type a habit name above and press Enter to start building measurable proof."
         />
       ) : (
         <div className="space-y-3">

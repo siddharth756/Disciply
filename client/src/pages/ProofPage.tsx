@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ChevronRight } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -35,13 +36,13 @@ export function ProofPage() {
     return (
       <div className="space-y-4">
         <Skeleton className="h-10 w-48" />
-        <Skeleton className="h-44 w-full" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-24 w-full" />
         </div>
+        <Skeleton className="h-44 w-full" />
       </div>
     );
   }
@@ -84,26 +85,33 @@ export function ProofPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-center justify-between gap-3">
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="font-display text-2xl font-bold text-[var(--ink)]">Proof</h1>
-          <p className="text-sm text-[var(--ink-muted)]">
+          <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+            Evidence &amp; Consistency
+          </p>
+          <h1 className="font-display mt-1 text-3xl font-bold text-[var(--ink)]">Proof</h1>
+          <p className="mt-1 text-sm text-[var(--ink-muted)]">
             {data.windows['30'].eligibleDays > 0
               ? `You completed ${data.windows['30'].doneDays} of ${data.windows['30'].eligibleDays} eligible check-ins in the last 30 days.`
               : 'Mark your first day to start measuring consistency.'}
           </p>
         </div>
 
-        <div className="flex gap-1.5" role="group" aria-label="Time window">
+        <div
+          className="inline-flex self-start rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 shadow-[var(--shadow-xs)]"
+          role="group"
+          aria-label="Time window"
+        >
           {RANGES.map((r) => (
             <button
               key={r.value}
               type="button"
               onClick={() => setRange(r.value)}
-              className={`min-h-[40px] rounded-lg border px-3 text-xs font-medium ${
+              className={`min-h-[36px] rounded-lg px-3 text-xs font-medium transition-colors ${
                 range === r.value
-                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]'
+                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
               }`}
             >
               {r.label}
@@ -112,44 +120,74 @@ export function ProofPage() {
         </div>
       </header>
 
-      {/* Hero 365-Day Heatmap */}
-      <Heatmap days={data.heatmap} />
-
       {/* Summary Numbers */}
-      <section aria-label="Key proof metrics" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Total Days Done" value={data.totalDoneAllTime} subtext="Permanent proof" />
+      <section aria-label="Key proof metrics" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatTile
+          label="Total Days Done"
+          value={data.totalDoneAllTime}
+          subtext="Permanent proof"
+          tone="done"
+        />
         <StatTile label="Current Streak" value={`${data.currentOverallStreak}d`} />
         <StatTile label="Best Streak" value={`${data.bestOverallStreak}d`} />
-        <StatTile label="Completion" value={completionText} subtext={deltaText} />
+        <StatTile
+          label="Completion"
+          value={completionText}
+          subtext={deltaText}
+          tone={data.completion.percentage !== null ? 'accent' : 'default'}
+        />
       </section>
+
+      {/* Hero 365-Day Heatmap */}
+      <Heatmap days={data.heatmap} />
 
       {/* Weekly Trend Chart */}
       <section
         aria-label="Weekly completion trend"
-        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
+        className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:p-5"
       >
-        <h2 className="font-display text-base font-bold text-[var(--ink)]">
-          Weekly Consistency (Last 12 Weeks)
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h2 className="font-display text-base font-bold text-[var(--ink)]">
+              Weekly Consistency
+            </h2>
+            <p className="text-xs text-[var(--ink-muted)]">Last 12 weeks completion rate</p>
+          </div>
+        </div>
         <p className="sr-only">
           Weekly completion percentages:{' '}
           {weeklyChartData.map((w) => `${w.week}: ${w.pct}%`).join(', ')}
         </p>
-        <div className="mt-3 h-52 w-full">
+        <div className="mt-4 h-52 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={weeklyChartData}>
               <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="week" tick={{ fontSize: 11, fill: 'var(--ink-muted)' }} />
-              <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: 'var(--ink-muted)' }} unit="%" />
+              <XAxis
+                dataKey="week"
+                tick={{ fontSize: 11, fill: 'var(--ink-muted)' }}
+                axisLine={{ stroke: 'var(--border)' }}
+                tickLine={false}
+              />
+              <YAxis
+                domain={[0, 100]}
+                tick={{ fontSize: 11, fill: 'var(--ink-muted)' }}
+                axisLine={false}
+                tickLine={false}
+                unit="%"
+                width={38}
+              />
               <Tooltip
+                cursor={{ fill: 'var(--surface-subtle)' }}
                 formatter={(value: unknown) => [`${String(value)}%`, 'Completion']}
                 contentStyle={{
-                  backgroundColor: 'var(--surface)',
+                  backgroundColor: 'var(--surface-elevated)',
                   borderColor: 'var(--border)',
                   borderRadius: '0.75rem',
+                  color: 'var(--ink)',
+                  boxShadow: 'var(--shadow-md)',
                 }}
               />
-              <Bar dataKey="pct" fill="var(--done)" radius={[4, 4, 0, 0]} />
+              <Bar dataKey="pct" fill="var(--done)" radius={[4, 4, 0, 0]} maxBarSize={36} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -158,31 +196,40 @@ export function ProofPage() {
       {/* Per-habit Comparison */}
       <section
         aria-label="Per-habit breakdown"
-        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
+        className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:p-5"
       >
-        <h2 className="font-display text-base font-bold text-[var(--ink)]">Habits</h2>
+        <h2 className="font-display text-base font-bold text-[var(--ink)]">Habit Breakdown</h2>
         <div className="mt-3 divide-y divide-[var(--border)]">
-          {data.habits.map((h) => (
-            <div
-              key={h.habitId}
-              className="flex flex-wrap items-center justify-between gap-2 py-3"
-            >
+          {data.habits.map((h) => {
+            const pct = h.completion.percentage;
+            return (
               <button
+                key={h.habitId}
                 type="button"
                 onClick={() => navigate(`/habits/${h.habitId}`)}
-                className="min-h-[40px] text-left font-medium text-[var(--ink)] hover:text-[var(--accent)]"
+                className="flex w-full items-center justify-between gap-3 py-3 text-left transition-colors hover:bg-[var(--surface-subtle)]/60 sm:px-2 sm:rounded-lg"
               >
-                {h.name}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-[var(--ink)]">{h.name}</p>
+                  <div className="mt-1.5 h-1.5 w-full max-w-[180px] overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+                    <div
+                      className="h-full rounded-full bg-[var(--done)]"
+                      style={{ width: `${pct ?? 0}%` }}
+                    />
+                  </div>
+                </div>
+
+                <div className="tabular-nums flex shrink-0 items-center gap-3 text-xs text-[var(--ink-muted)] sm:gap-4">
+                  <span className="hidden sm:inline">{h.totalDone} done</span>
+                  <span>{h.currentStreak}d</span>
+                  <span className="min-w-[44px] text-right font-semibold text-[var(--ink)]">
+                    {pct === null ? 'no data yet' : `${pct}%`}
+                  </span>
+                  <ChevronRight className="h-4 w-4 text-[var(--ink-muted)]" aria-hidden="true" />
+                </div>
               </button>
-              <div className="tabular-nums flex items-center gap-4 text-xs text-[var(--ink-muted)]">
-                <span>{h.totalDone} done</span>
-                <span>{h.currentStreak}d streak</span>
-                <span className="font-semibold text-[var(--ink)]">
-                  {h.completion.percentage === null ? 'no data yet' : `${h.completion.percentage}%`}
-                </span>
-              </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       </section>
     </div>

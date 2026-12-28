@@ -41,7 +41,7 @@ describe('Proof Frontend (Auth, Today, Proof Dashboard)', () => {
     });
 
     fireEvent.change(screen.getByLabelText(/Email/i), { target: { value: 'a@b.com' } });
-    fireEvent.change(screen.getByLabelText(/Password/i), { target: { value: 'wrongpass' } });
+    fireEvent.change(screen.getByLabelText(/^Password$/i), { target: { value: 'wrongpass' } });
     fireEvent.click(screen.getByRole('button', { name: /Sign in/i }));
 
     await waitFor(() => {

@@ -20,16 +20,16 @@ export function MarkToggle({ habitName, status, disabled = false, onSelect }: Ma
         aria-pressed={isDone}
         aria-label={`Mark ${habitName} done`}
         onClick={() => onSelect(isDone ? null : 'done')}
-        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial ${
           isDone
-            ? 'animate-square-fill border-[var(--done)] bg-[var(--done)] text-[var(--done-ink)]'
-            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--done-soft)]'
+            ? 'animate-square-fill border-[var(--done)] bg-[var(--done)] text-[var(--done-ink)] shadow-[var(--shadow-xs)]'
+            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:border-[var(--done-border)] hover:bg-[var(--done-soft)]'
         }`}
       >
         {isDone ? (
-          <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <Check className="h-4 w-4 shrink-0 stroke-[2.5]" aria-hidden="true" />
         ) : (
-          <Circle className="h-4 w-4 shrink-0 opacity-60" aria-hidden="true" />
+          <Circle className="h-4 w-4 shrink-0 opacity-50" aria-hidden="true" />
         )}
         <span>Done</span>
       </button>
@@ -40,10 +40,10 @@ export function MarkToggle({ habitName, status, disabled = false, onSelect }: Ma
         aria-pressed={isMissed}
         aria-label={`Mark ${habitName} missed`}
         onClick={() => onSelect(isMissed ? null : 'missed')}
-        className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+        className={`inline-flex min-h-[44px] min-w-[44px] flex-1 items-center justify-center gap-1.5 rounded-lg border px-3.5 text-sm font-medium transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-initial ${
           isMissed
-            ? 'border-[var(--missed)] bg-[var(--missed)] text-[var(--missed-ink)]'
-            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--missed-soft)]'
+            ? 'border-[var(--missed)] bg-[var(--missed)] text-[var(--missed-ink)] shadow-[var(--shadow-xs)]'
+            : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink-muted)] hover:border-[var(--missed-border)] hover:bg-[var(--missed-soft)] hover:text-[var(--ink)]'
         }`}
       >
         <X className="h-4 w-4 shrink-0" aria-hidden="true" />

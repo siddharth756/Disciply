@@ -1,4 +1,14 @@
 import { useState, type FormEvent } from 'react';
+import {
+  ArchiveRestore,
+  Download,
+  Image as ImageIcon,
+  LogOut,
+  Monitor,
+  Moon,
+  Sun,
+  Trash2,
+} from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { UpdateSettingsSchema } from '@proof/shared';
@@ -19,6 +29,12 @@ const COMMON_TIMEZONES = [
   'Asia/Singapore',
   'Asia/Tokyo',
   'Australia/Sydney',
+];
+
+const THEME_OPTIONS: Array<{ value: ThemeMode; label: string; icon: typeof Sun }> = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+  { value: 'system', label: 'System', icon: Monitor },
 ];
 
 export function SettingsPage() {
@@ -138,8 +154,11 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <header>
-        <h1 className="font-display text-2xl font-bold text-[var(--ink)]">Settings</h1>
-        <p className="text-sm text-[var(--ink-muted)]">{user.email}</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+          Preferences &amp; Data
+        </p>
+        <h1 className="font-display mt-1 text-3xl font-bold text-[var(--ink)]">Settings</h1>
+        <p className="mt-1 text-sm text-[var(--ink-muted)]">{user.email}</p>
       </header>
 
       {feedback && (
@@ -153,36 +172,41 @@ export function SettingsPage() {
       {/* Profile & Timezone */}
       <form
         onSubmit={handleSave}
-        className="space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
+        className="space-y-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)]"
       >
-        <h2 className="font-display text-base font-bold text-[var(--ink)]">Profile & Timezone</h2>
-        <Input
-          label="Name"
-          value={currentName}
-          maxLength={60}
-          disabled={!online}
-          onChange={(e) => setNameInput(e.target.value)}
-        />
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="tz-select" className="text-sm font-medium text-[var(--ink)]">
-            Timezone
-          </label>
-          <select
-            id="tz-select"
-            value={currentTz}
+        <h2 className="font-display text-base font-bold text-[var(--ink)]">Profile &amp; Timezone</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            label="Name"
+            value={currentName}
+            maxLength={60}
             disabled={!online}
-            onChange={(e) => setTzInput(e.target.value)}
-            className="min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
-          >
-            {!COMMON_TIMEZONES.includes(currentTz) && (
-              <option value={currentTz}>{currentTz}</option>
-            )}
-            {COMMON_TIMEZONES.map((tz) => (
-              <option key={tz} value={tz}>
-                {tz}
-              </option>
-            ))}
-          </select>
+            onChange={(e) => setNameInput(e.target.value)}
+          />
+          <div className="flex flex-col gap-1.5">
+            <label
+              htmlFor="tz-select"
+              className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]"
+            >
+              Timezone
+            </label>
+            <select
+              id="tz-select"
+              value={currentTz}
+              disabled={!online}
+              onChange={(e) => setTzInput(e.target.value)}
+              className="min-h-[44px] rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)] shadow-[var(--shadow-xs)]"
+            >
+              {!COMMON_TIMEZONES.includes(currentTz) && (
+                <option value={currentTz}>{currentTz}</option>
+              )}
+              {COMMON_TIMEZONES.map((tz) => (
+                <option key={tz} value={tz}>
+                  {tz}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
         <Button type="submit" disabled={!online} loading={saveMutation.isPending}>
           Save settings
@@ -190,44 +214,52 @@ export function SettingsPage() {
       </form>
 
       {/* Theme */}
-      <section className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h2 className="font-display text-base font-bold text-[var(--ink)]">Theme</h2>
+      <section className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)]">
+        <h2 className="font-display text-base font-bold text-[var(--ink)]">Appearance</h2>
         <div className="flex flex-wrap gap-2">
-          {(['light', 'dark', 'system'] as ThemeMode[]).map((m) => (
+          {THEME_OPTIONS.map(({ value, label, icon: Icon }) => (
             <Button
-              key={m}
-              variant={mode === m ? 'primary' : 'secondary'}
-              onClick={() => setMode(m)}
+              key={value}
+              variant={mode === value ? 'primary' : 'secondary'}
+              onClick={() => setMode(value)}
             >
-              {m}
+              <Icon className="h-4 w-4" aria-hidden="true" />
+              <span>{label}</span>
             </Button>
           ))}
         </div>
       </section>
 
       {/* Export */}
-      <section className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
-        <h2 className="font-display text-base font-bold text-[var(--ink)]">Export Proof</h2>
+      <section className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)]">
+        <div>
+          <h2 className="font-display text-base font-bold text-[var(--ink)]">Export Proof</h2>
+          <p className="text-xs text-[var(--ink-muted)]">
+            Download your complete ledger as CSV or a shareable monthly Proof Card image.
+          </p>
+        </div>
         <div className="flex flex-wrap gap-2">
           <a
             href="/api/export.csv"
             download="proof-export.csv"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink)] hover:bg-[var(--surface-subtle)]"
+            className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink)] shadow-[var(--shadow-xs)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-subtle)]"
           >
-            Export CSV
+            <Download className="h-4 w-4" aria-hidden="true" />
+            <span>Export CSV</span>
           </a>
           <Button
             variant="secondary"
             disabled={!statsQuery.data}
             onClick={handleDownloadProofCard}
           >
-            Download Proof Card PNG
+            <ImageIcon className="h-4 w-4" aria-hidden="true" />
+            <span>Download Proof Card PNG</span>
           </Button>
         </div>
       </section>
 
       {/* Archived Habits */}
-      <section className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+      <section className="space-y-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)]">
         <h2 className="font-display text-base font-bold text-[var(--ink)]">Archived Habits</h2>
         {archivedHabits.length === 0 ? (
           <p className="text-sm text-[var(--ink-muted)]">No archived habits.</p>
@@ -247,7 +279,8 @@ export function SettingsPage() {
                   disabled={!online}
                   onClick={() => restoreMutation.mutate(h.id)}
                 >
-                  Restore
+                  <ArchiveRestore className="h-4 w-4" aria-hidden="true" />
+                  <span>Restore</span>
                 </Button>
               </li>
             ))}
@@ -256,16 +289,18 @@ export function SettingsPage() {
       </section>
 
       {/* Session & Danger Zone */}
-      <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+      <section className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)]">
         <Button
           variant="secondary"
           loading={logoutMutation.isPending}
           onClick={() => logoutMutation.mutate()}
         >
-          Log out
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          <span>Log out</span>
         </Button>
         <Button variant="danger" onClick={() => setDeleteDialogOpen(true)}>
-          Delete account
+          <Trash2 className="h-4 w-4" aria-hidden="true" />
+          <span>Delete account</span>
         </Button>
       </section>
 

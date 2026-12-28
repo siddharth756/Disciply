@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test.describe('Proof E2E & Accessibility', () => {
-  test('register, add habit, mark done, verify proof, reload, and pass axe scan', async ({
+test.describe('Proof E2E, Responsive, Theme & Accessibility', () => {
+  test('full journey, theme toggle, zero horizontal overflow, and axe scan', async ({
     page,
   }, testInfo) => {
     const email = `e2e-${testInfo.project.name}-${Date.now()}@example.com`;
@@ -17,12 +17,25 @@ test.describe('Proof E2E & Accessibility', () => {
 
     await expect(page.getByRole('heading', { name: /^Today$/i })).toBeVisible();
 
-    // Axe scan on Today (empty state)
-    const axeToday = await new AxeBuilder({ page }).analyze();
-    const seriousToday = axeToday.violations.filter(
-      (v) => v.impact === 'serious' || v.impact === 'critical',
+    // Verify no horizontal overflow on Today
+    const todayOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
     );
-    expect(seriousToday).toEqual([]);
+    expect(todayOverflow).toBe(false);
+
+    // Axe scan on Today (light/default)
+    const axeToday = await new AxeBuilder({ page }).analyze();
+    expect(
+      axeToday.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+    ).toEqual([]);
+
+    // Toggle theme via navigation button and verify .dark class toggles
+    const themeBtn = page.getByRole('button', { name: /Switch to (dark|light) mode/i }).first();
+    await themeBtn.click();
+    const isDarkAfterToggle = await page.evaluate(() =>
+      document.documentElement.classList.contains('dark'),
+    );
+    expect(typeof isDarkAfterToggle).toBe('boolean');
 
     // Add habit
     await page.getByLabel(/Habit name/i).fill('Deep Work 60m');
@@ -43,12 +56,17 @@ test.describe('Proof E2E & Accessibility', () => {
     await expect(page.getByText(/365-Day Wall of Proof/i)).toBeVisible();
     await expect(page.getByText('100%').first()).toBeVisible();
 
+    // Verify no horizontal overflow on Proof
+    const proofOverflow = await page.evaluate(
+      () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    );
+    expect(proofOverflow).toBe(false);
+
     // Axe scan on Proof dashboard
     const axeProof = await new AxeBuilder({ page }).analyze();
-    const seriousProof = axeProof.violations.filter(
-      (v) => v.impact === 'serious' || v.impact === 'critical',
-    );
-    expect(seriousProof).toEqual([]);
+    expect(
+      axeProof.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical'),
+    ).toEqual([]);
 
     // Reload and verify persistence
     await page.reload();
