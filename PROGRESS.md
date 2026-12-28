@@ -12,10 +12,10 @@
 | 09 | done | Today screen: quick habit creation, Done/Missed/Unmarked toggles + notes, 7-day strip, 3-day edit window switcher, optimistic rollback on failure, daily summary bar, and midnight rollover. |
 | 10 | done | Proof dashboard: 365-day scrollable heatmap, 7/30/90/all windows, 30-day delta, Recharts weekly trend with text alternative, per-habit breakdown, and Habit Detail page. |
 | 11 | done | Monthly Proof Card PNG canvas export, CSV export, Settings page (name, timezone, theme, archived habits, delete account), and `vite-plugin-pwa` app-shell-only service worker. |
-| 12 | pending | |
-| 13 | pending | |
-| 14 | pending | |
-| 15 | pending | |
+| 12 | done | `docs/TEST_PLAN.md`, `docs/BUGS.md`, Playwright E2E (`desktop` 1280px & `mobile` 360px) + `@axe-core/playwright` accessibility scans in `e2e/src/proof.spec.ts`, and E2E added to `.github/workflows/ci.yml`. |
+| 13 | done | Security & code review documented in `docs/REVIEW.md`; route-level `React.lazy` code splitting reduced main bundle from 839 kB to 388 kB (117 kB gzip); 0 open high/medium findings. |
+| 14 | done | `client/vercel.json` (`/api/:path*` rewrite + SPA fallback), `server/vercel.json`, and `docs/RUNBOOK.md` (env vars, rollback, secret rotation, backup/restore, `ALLOW_REGISTRATION=false`). |
+| 15 | pending | Ready for user's live MongoDB Atlas + Vercel deployment and post-signup `ALLOW_REGISTRATION=false` lockdown. |
 
 ## Episode 01 Summary
 - **Built**: [docs/PRD.md](docs/PRD.md), [docs/METRICS.md](docs/METRICS.md), root [AGENTS.md](AGENTS.md), and [PROGRESS.md](PROGRESS.md).

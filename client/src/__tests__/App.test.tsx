@@ -210,9 +210,12 @@ describe('Proof Frontend (Auth, Today, Proof Dashboard)', () => {
     });
 
     render(<App />);
-    await waitFor(() => {
-      expect(screen.getByText(/365-Day Wall of Proof/i)).toBeInTheDocument();
-    });
+    await waitFor(
+      () => {
+        expect(screen.getByText(/365-Day Wall of Proof/i)).toBeInTheDocument();
+      },
+      { timeout: 10_000 },
+    );
     expect(screen.getAllByText('no data yet').length).toBeGreaterThanOrEqual(1);
   });
 });
