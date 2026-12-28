@@ -161,18 +161,8 @@ export function AppShell() {
               }`
             }
           >
-            {({ isActive }) => (
-              <>
-                {isActive && (
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-0 h-0.5 w-10 rounded-full bg-[var(--accent)]"
-                  />
-                )}
-                <Icon className="h-5 w-5" aria-hidden="true" />
-                <span>{label}</span>
-              </>
-            )}
+            <Icon className="h-5 w-5" aria-hidden="true" />
+            <span>{label}</span>
           </NavLink>
         ))}
       </nav>

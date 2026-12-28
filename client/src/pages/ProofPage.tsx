@@ -86,7 +86,7 @@ export function ProofPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             Evidence &amp; Consistency
@@ -100,7 +100,7 @@ export function ProofPage() {
         </div>
 
         <div
-          className="inline-flex self-start rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:self-auto"
+          className="grid w-full grid-cols-4 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto"
           role="group"
           aria-label="Time window"
         >

@@ -36,9 +36,12 @@ export function Heatmap({ days }: HeatmapProps) {
   );
 
   useEffect(() => {
-    if (scrollRef.current) {
-      scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
-    }
+    const el = scrollRef.current;
+    if (!el) return;
+    const raf = window.requestAnimationFrame(() => {
+      el.scrollLeft = el.scrollWidth;
+    });
+    return () => window.cancelAnimationFrame(raf);
   }, [days.length]);
 
   useEffect(() => {
@@ -97,31 +100,35 @@ export function Heatmap({ days }: HeatmapProps) {
         365-day heatmap summary: {totalDone} total completions across {activeDaysWithDone} active days.
       </p>
 
-      {/* Fits full width on desktop without scrollbar; scrolls horizontally on mobile */}
-      <div ref={scrollRef} className="mt-4 overflow-x-auto p-1">
-        <div className="flex min-w-[740px] gap-2 lg:min-w-0 lg:w-full">
-          <div
-            className="flex shrink-0 flex-col justify-between pt-5 text-[10px] font-medium text-[var(--ink-muted)]"
-            aria-hidden="true"
-          >
-            <span className="h-3.5 leading-[14px]" />
-            <span className="h-3.5 leading-[14px]">Mon</span>
-            <span className="h-3.5 leading-[14px]" />
-            <span className="h-3.5 leading-[14px]">Wed</span>
-            <span className="h-3.5 leading-[14px]" />
-            <span className="h-3.5 leading-[14px]">Fri</span>
-            <span className="h-3.5 leading-[14px]" />
-          </div>
+      {/* Fits full width on desktop; scrolls horizontally on mobile with fixed left day labels */}
+      <div className="mt-4 flex gap-2">
+        <div
+          className="grid shrink-0 grid-rows-[16px_repeat(7,14px)] gap-1 py-0.5 text-[10px] font-medium text-[var(--ink-muted)] lg:grid-rows-[16px_repeat(7,minmax(0,1fr))]"
+          aria-hidden="true"
+        >
+          <span />
+          <span className="flex items-center">Sun</span>
+          <span className="flex items-center">Mon</span>
+          <span className="flex items-center">Tue</span>
+          <span className="flex items-center">Wed</span>
+          <span className="flex items-center">Thu</span>
+          <span className="flex items-center">Fri</span>
+          <span className="flex items-center">Sat</span>
+        </div>
 
-          <div className="flex flex-1 flex-col gap-1.5">
-            <div className="flex gap-1 text-[10px] font-medium text-[var(--ink-muted)]">
+        <div ref={scrollRef} className="no-scrollbar min-w-0 flex-1 overflow-x-auto">
+          <div className="flex w-max flex-col gap-1 p-1 lg:w-full">
+            <div className="flex h-4 gap-1 text-[10px] font-medium text-[var(--ink-muted)]">
               {columns.map((col, idx) => {
                 const firstDay = col.find((c) => c !== null);
                 const dayOfMonth = firstDay ? Number(firstDay.date.split('-')[2]) : 0;
                 const monthIndex = firstDay ? Number(firstDay.date.split('-')[1]) - 1 : -1;
                 const showLabel = firstDay && dayOfMonth <= 7;
                 return (
-                  <div key={idx} className="min-w-0 flex-1 text-left">
+                  <div
+                    key={idx}
+                    className="w-3.5 shrink-0 leading-4 text-left lg:min-w-0 lg:flex-1 lg:w-auto"
+                  >
                     {showLabel ? (MONTH_NAMES[monthIndex] ?? '') : ''}
                   </div>
                 );
@@ -130,7 +137,10 @@ export function Heatmap({ days }: HeatmapProps) {
 
             <div className="flex gap-1">
               {columns.map((col, colIdx) => (
-                <div key={colIdx} className="flex min-w-0 flex-1 flex-col gap-1">
+                <div
+                  key={colIdx}
+                  className="grid shrink-0 grid-rows-7 gap-1 lg:min-w-0 lg:flex-1"
+                >
                   {col.map((cell, rowIdx) =>
                     cell ? (
                       <button
@@ -138,7 +148,7 @@ export function Heatmap({ days }: HeatmapProps) {
                         type="button"
                         onClick={() => setSelected(cell)}
                         aria-label={`${formatDisplayDate(cell.date)}: ${cell.doneCount} of ${cell.activeCount} habits done`}
-                        className={`aspect-square w-full rounded-[3px] transition-transform hover:scale-110 ${getIntensityClasses(cell)} ${
+                        className={`h-3.5 w-3.5 rounded-[3px] transition-transform hover:scale-110 lg:aspect-square lg:h-auto lg:w-full ${getIntensityClasses(cell)} ${
                           selected?.date === cell.date
                             ? 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--surface)]'
                             : ''
@@ -147,7 +157,7 @@ export function Heatmap({ days }: HeatmapProps) {
                     ) : (
                       <span
                         key={`empty-${colIdx}-${rowIdx}`}
-                        className="aspect-square w-full"
+                        className="h-3.5 w-3.5 lg:aspect-square lg:h-auto lg:w-full"
                         aria-hidden="true"
                       />
                     ),

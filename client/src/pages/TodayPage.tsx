@@ -25,13 +25,6 @@ import {
   Toast,
 } from '../components/ui/index.js';
 
-function getGreeting(): string {
-  const hour = new Date().getHours();
-  if (hour < 12) return 'Good morning';
-  if (hour < 18) return 'Good afternoon';
-  return 'Good evening';
-}
-
 function getMondayOfWeek(dateStr: string): string {
   const parts = dateStr.split('-').map(Number);
   const day = new Date(Date.UTC(parts[0] ?? 0, (parts[1] ?? 1) - 1, parts[2] ?? 1)).getUTCDay();
@@ -248,13 +241,12 @@ export function TodayPage() {
   return (
     <div className="space-y-6">
       {/* Header & Editing Window */}
-      <header className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-            <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
+            <CalendarDays className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
-              {user ? `${getGreeting()}, ${user.name}` : 'Daily Check-in'} ·{' '}
-              {formatDisplayDate(selectedDate)}
+              {user ? user.name : 'Daily Check-in'} · {formatDisplayDate(selectedDate)}
             </span>
           </p>
           <h1 className="font-display mt-1 text-2xl font-bold text-[var(--ink)] sm:text-3xl">
@@ -263,7 +255,7 @@ export function TodayPage() {
         </div>
 
         <div
-          className="inline-flex flex-wrap gap-1 self-start rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:self-auto"
+          className="grid w-full grid-cols-3 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto"
           role="group"
           aria-label="Editing window"
         >

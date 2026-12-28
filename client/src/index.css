@@ -106,6 +106,15 @@
     border: 2px solid transparent;
     background-clip: padding-box;
   }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 @keyframes proof-square-fill {
