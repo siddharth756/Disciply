@@ -1,69 +1,102 @@
-import { useEffect, useState } from 'react';
-import { HealthResponseSchema, type HealthResponse } from '@proof/shared';
+import { useEffect } from 'react';
+import { QueryClient, QueryClientProvider, useQuery, useQueryClient } from '@tanstack/react-query';
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { AppShell } from './components/AppShell.js';
+import { ErrorBoundary } from './components/ErrorBoundary.js';
+import { Skeleton } from './components/ui/index.js';
+import { api, ApiRequestError, setUnauthorizedHandler } from './lib/api.js';
+import { queryKeys } from './lib/queryKeys.js';
+import { ThemeProvider } from './lib/theme.js';
+import { HabitDetailPage } from './pages/HabitDetailPage.js';
+import { LoginPage } from './pages/LoginPage.js';
+import { ProofPage } from './pages/ProofPage.js';
+import { SettingsPage } from './pages/SettingsPage.js';
+import { StyleguidePage } from './pages/StyleguidePage.js';
+import { TodayPage } from './pages/TodayPage.js';
 
-type HealthState =
-  | { status: 'loading' }
-  | { status: 'ok'; data: HealthResponse }
-  | { status: 'error'; message: string };
+function createQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: {
+        staleTime: 30_000,
+        retry: (failureCount, error) => {
+          if (error instanceof ApiRequestError && error.status >= 400 && error.status < 500) {
+            return false;
+          }
+          return failureCount < 1;
+        },
+      },
+    },
+  });
+}
 
-export function App() {
-  const [health, setHealth] = useState<HealthState>({ status: 'loading' });
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const meQuery = useQuery({
+    queryKey: queryKeys.me,
+    queryFn: async () => (await api.auth.me()).user,
+    retry: false,
+  });
+
+  if (meQuery.isLoading) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-4 p-6">
+        <Skeleton className="h-10 w-40" />
+        <Skeleton className="h-32 w-full" />
+      </div>
+    );
+  }
+
+  if (meQuery.isError || !meQuery.data) {
+    return <Navigate to="/login" replace />;
+  }
+
+  return <>{children}</>;
+}
+
+function AppRoutes() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
 
   useEffect(() => {
-    let active = true;
-
-    async function checkHealth() {
-      try {
-        const response = await fetch('/api/health');
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const json: unknown = await response.json();
-        const parsed = HealthResponseSchema.safeParse(json);
-        if (!parsed.success) {
-          throw new Error('Invalid health payload');
-        }
-        if (active) {
-          setHealth({ status: 'ok', data: parsed.data });
-        }
-      } catch (err) {
-        if (active) {
-          setHealth({
-            status: 'error',
-            message: err instanceof Error ? err.message : 'Unable to reach API',
-          });
-        }
-      }
-    }
-
-    void checkHealth();
-    return () => {
-      active = false;
-    };
-  }, []);
+    setUnauthorizedHandler(() => {
+      queryClient.removeQueries({ queryKey: queryKeys.me });
+      navigate('/login', { replace: true });
+    });
+  }, [queryClient, navigate]);
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-md flex-col justify-center px-4 py-8">
-      <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-sm">
-        <p className="text-xs font-semibold uppercase tracking-widest text-stone-500">Proof</p>
-        <h1 className="mt-1 text-2xl font-semibold text-stone-900">System Health</h1>
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      {import.meta.env.DEV && <Route path="/styleguide" element={<StyleguidePage />} />}
+      <Route
+        element={
+          <ProtectedRoute>
+            <AppShell />
+          </ProtectedRoute>
+        }
+      >
+        <Route path="/" element={<TodayPage />} />
+        <Route path="/proof" element={<ProofPage />} />
+        <Route path="/habits/:id" element={<HabitDetailPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+      </Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
 
-        <div className="mt-4 rounded-xl border border-stone-100 bg-stone-50 p-4 text-sm">
-          {health.status === 'loading' && (
-            <p className="text-stone-600">Checking API connection...</p>
-          )}
-          {health.status === 'ok' && (
-            <div className="space-y-1">
-              <p className="font-medium text-emerald-700">API Connected ({health.data.status})</p>
-              <p className="text-stone-600">Service: {health.data.service}</p>
-              <p className="text-xs text-stone-500">Timestamp: {health.data.timestamp}</p>
-            </div>
-          )}
-          {health.status === 'error' && (
-            <p className="font-medium text-red-700">API Error: {health.message}</p>
-          )}
-        </div>
-      </section>
-    </main>
+export function App() {
+  const queryClient = createQueryClient();
+
+  return (
+    <ErrorBoundary>
+      <ThemeProvider>
+        <QueryClientProvider client={queryClient}>
+          <BrowserRouter>
+            <AppRoutes />
+          </BrowserRouter>
+        </QueryClientProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }

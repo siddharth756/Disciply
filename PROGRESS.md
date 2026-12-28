@@ -7,11 +7,11 @@
 | 04 | done | Express 5 security foundation (`helmet`, 64kb JSON limit, request ID, origin check), bcrypt-12 + 7-day `httpOnly` JWT cookie auth, MongoDB TTL login rate limiter, and Supertest auth suite. |
 | 05 | done | Habits & Logs API (`/api/habits`, `/api/habits/:id/logs/:date`, `/api/logs`, `/api/export.csv`), 3-day edit window, cross-user isolation, `docs/API.md`, and fake-clock IST boundary tests. |
 | 06 | done | Pure-function stats engine (`completion`, `currentStreak`, `bestStreak`, `totalDone`, `dayIntensity`, `computeOverviewStats`, `computeHabitDetailStats`) and `/api/stats/*` endpoints. |
-| 07 | pending | |
-| 08 | pending | |
-| 09 | pending | |
-| 10 | pending | |
-| 11 | pending | |
+| 07 | done | Light/dark WCAG AA tokens, Bricolage Grotesque + Figtree + tabular-nums, 10 UI components (`Button`, `Input`, `MarkToggle`, `StatTile`, `HabitRow`, `Heatmap`, `Dialog`, `Toast`, `Skeleton`, `EmptyState`), and dev-only `/styleguide`. |
+| 08 | done | App shell (mobile bottom nav, desktop side nav), typed API client with central 401 handling, TanStack Query key factory, protected route guard, Login/Register, ErrorBoundary, and offline banner. |
+| 09 | done | Today screen: quick habit creation, Done/Missed/Unmarked toggles + notes, 7-day strip, 3-day edit window switcher, optimistic rollback on failure, daily summary bar, and midnight rollover. |
+| 10 | done | Proof dashboard: 365-day scrollable heatmap, 7/30/90/all windows, 30-day delta, Recharts weekly trend with text alternative, per-habit breakdown, and Habit Detail page. |
+| 11 | done | Monthly Proof Card PNG canvas export, CSV export, Settings page (name, timezone, theme, archived habits, delete account), and `vite-plugin-pwa` app-shell-only service worker. |
 | 12 | pending | |
 | 13 | pending | |
 | 14 | pending | |

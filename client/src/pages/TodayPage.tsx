@@ -1,0 +1,408 @@
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useNavigate } from 'react-router-dom';
+import {
+  addDays,
+  getTodayInTimezone,
+  HabitCreateSchema,
+  type HabitDto,
+  type LogDto,
+  type LogStatus,
+  type UserPublic,
+} from '@proof/shared';
+import { api, ApiRequestError } from '../lib/api.js';
+import { queryKeys } from '../lib/queryKeys.js';
+import { useOnlineStatus } from '../lib/useOnlineStatus.js';
+import {
+  Button,
+  Dialog,
+  EmptyState,
+  HabitRow,
+  Input,
+  Skeleton,
+  Toast,
+} from '../components/ui/index.js';
+
+export function TodayPage() {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const online = useOnlineStatus();
+
+  const meQuery = useQuery({
+    queryKey: queryKeys.me,
+    queryFn: async () => (await api.auth.me()).user,
+  });
+
+  const timezone = meQuery.data?.timezone ?? 'Asia/Kolkata';
+
+  // Keep track of today's calendar date and roll over automatically at midnight
+  const [today, setToday] = useState<string>(() => getTodayInTimezone(timezone));
+  const [selectedDate, setSelectedDate] = useState<string>(() => getTodayInTimezone(timezone));
+
+  useEffect(() => {
+    const current = getTodayInTimezone(timezone);
+    setToday(current);
+    setSelectedDate((prev) => {
+      const minEditable = addDays(current, -2);
+      if (prev > current || prev < minEditable) return current;
+      return prev;
+    });
+
+    const interval = window.setInterval(() => {
+      const nextToday = getTodayInTimezone(timezone);
+      setToday((prevToday) => {
+        if (nextToday !== prevToday) {
+          setSelectedDate(nextToday);
+          void queryClient.invalidateQueries({ queryKey: ['logs'] });
+          void queryClient.invalidateQueries({ queryKey: ['stats'] });
+          return nextToday;
+        }
+        return prevToday;
+      });
+    }, 30_000);
+
+    return () => window.clearInterval(interval);
+  }, [timezone, queryClient]);
+
+  const editableDates = useMemo(
+    () => [
+      { date: today, label: 'Today' },
+      { date: addDays(today, -1), label: 'Yesterday' },
+      { date: addDays(today, -2), label: '2 days ago' },
+    ],
+    [today],
+  );
+
+  const stripFrom = addDays(selectedDate, -6);
+
+  const habitsQuery = useQuery({
+    queryKey: queryKeys.habits,
+    queryFn: async () => (await api.habits.list()).habits,
+  });
+
+  const logsQuery = useQuery({
+    queryKey: queryKeys.logs(addDays(today, -8), today),
+    queryFn: async () => (await api.logs.query(addDays(today, -8), today)).logs,
+  });
+
+  const overviewQuery = useQuery({
+    queryKey: queryKeys.statsOverview('30'),
+    queryFn: () => api.stats.overview('30'),
+  });
+
+  const [newHabitName, setNewHabitName] = useState('');
+  const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(
+    null,
+  );
+  const [noteDialog, setNoteDialog] = useState<{
+    habitId: string;
+    habitName: string;
+    status: LogStatus;
+    note: string;
+  } | null>(null);
+
+  const createHabitMutation = useMutation({
+    mutationFn: (name: string) => api.habits.create({ name }),
+    onSuccess: ({ habit }) => {
+      queryClient.setQueryData<HabitDto[]>(queryKeys.habits, (prev = []) => [...prev, habit]);
+      setNewHabitName('');
+      setFeedback(null);
+      void queryClient.invalidateQueries({ queryKey: ['stats'] });
+    },
+    onError: (err) => {
+      setFeedback({
+        tone: 'error',
+        message: err instanceof ApiRequestError ? err.message : 'Failed to add habit',
+      });
+    },
+  });
+
+  const logsCacheKey = queryKeys.logs(addDays(today, -8), today);
+
+  const markMutation = useMutation({
+    mutationFn: async (vars: {
+      habitId: string;
+      date: string;
+      status: LogStatus | null;
+      note?: string;
+    }) => {
+      if (vars.status === null) {
+        await api.logs.remove(vars.habitId, vars.date);
+        return null;
+      }
+      const { log } = await api.logs.upsert(vars.habitId, vars.date, {
+        status: vars.status,
+        note: vars.note ?? '',
+      });
+      return log;
+    },
+    onMutate: async (vars) => {
+      setFeedback(null);
+      await queryClient.cancelQueries({ queryKey: logsCacheKey });
+      const previous = queryClient.getQueryData<LogDto[]>(logsCacheKey) ?? [];
+
+      queryClient.setQueryData<LogDto[]>(logsCacheKey, (old = []) => {
+        const filtered = old.filter(
+          (l) => !(l.habitId === vars.habitId && l.date === vars.date),
+        );
+        if (vars.status === null) return filtered;
+        return [
+          ...filtered,
+          {
+            id: `optimistic-${vars.habitId}-${vars.date}`,
+            habitId: vars.habitId,
+            date: vars.date,
+            status: vars.status,
+            note: vars.note ?? '',
+            updatedAt: new Date().toISOString(),
+          },
+        ];
+      });
+
+      return { previous };
+    },
+    onError: (err, _vars, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(logsCacheKey, context.previous);
+      }
+      setFeedback({
+        tone: 'error',
+        message:
+          err instanceof ApiRequestError
+            ? err.message
+            : 'Could not save mark. Reverted to previous state.',
+      });
+    },
+    onSettled: () => {
+      void queryClient.invalidateQueries({ queryKey: logsCacheKey });
+      void queryClient.invalidateQueries({ queryKey: ['stats'] });
+    },
+  });
+
+  function handleAddHabit(e: FormEvent) {
+    e.preventDefault();
+    if (!online || createHabitMutation.isPending) return;
+    const parsed = HabitCreateSchema.safeParse({ name: newHabitName });
+    if (!parsed.success) {
+      setFeedback({
+        tone: 'error',
+        message: parsed.error.issues[0]?.message ?? 'Invalid habit name',
+      });
+      return;
+    }
+    createHabitMutation.mutate(parsed.data.name);
+  }
+
+  const activeHabits = useMemo(
+    () => (habitsQuery.data ?? []).filter((h) => h.archivedAt === null),
+    [habitsQuery.data],
+  );
+
+  const visibleHabits = useMemo(
+    () => activeHabits.filter((h) => h.startDate <= selectedDate),
+    [activeHabits, selectedDate],
+  );
+
+  const logLookup = useMemo(() => {
+    const map = new Map<string, LogDto>();
+    for (const log of logsQuery.data ?? []) {
+      map.set(`${log.habitId}:${log.date}`, log);
+    }
+    return map;
+  }, [logsQuery.data]);
+
+  const streakLookup = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const row of overviewQuery.data?.habits ?? []) {
+      map.set(row.habitId, row.currentStreak);
+    }
+    return map;
+  }, [overviewQuery.data]);
+
+  const doneCountForDay = visibleHabits.filter(
+    (h) => logLookup.get(`${h.id}:${selectedDate}`)?.status === 'done',
+  ).length;
+  const totalForDay = visibleHabits.length;
+  const progressPct = totalForDay === 0 ? 0 : Math.round((doneCountForDay / totalForDay) * 100);
+  const user: UserPublic | undefined = meQuery.data;
+
+  return (
+    <div className="space-y-5">
+      <header className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-widest text-[var(--ink-muted)]">
+            {user ? `${user.name} · ${user.timezone}` : 'Daily Check-in'}
+          </p>
+          <h1 className="font-display mt-0.5 text-2xl font-bold text-[var(--ink)]">
+            {selectedDate === today ? 'Today' : selectedDate}
+          </h1>
+        </div>
+
+        <div className="flex gap-1.5" role="group" aria-label="Editing window">
+          {editableDates.map((d) => (
+            <button
+              key={d.date}
+              type="button"
+              onClick={() => setSelectedDate(d.date)}
+              className={`min-h-[40px] rounded-lg border px-3 text-xs font-medium transition-colors ${
+                selectedDate === d.date
+                  ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
+                  : 'border-[var(--border)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--surface-subtle)]'
+              }`}
+            >
+              {d.label}
+            </button>
+          ))}
+        </div>
+      </header>
+
+      {/* Daily Summary */}
+      <section
+        aria-label="Daily progress summary"
+        className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4"
+      >
+        <div className="flex items-center justify-between text-sm">
+          <span className="tabular-nums font-semibold text-[var(--ink)]">
+            {doneCountForDay} of {totalForDay} done {selectedDate === today ? 'today' : `on ${selectedDate}`}
+          </span>
+          <span className="tabular-nums text-xs text-[var(--ink-muted)]">{progressPct}%</span>
+        </div>
+        <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+          <div
+            className="h-full rounded-full bg-[var(--done)] transition-all duration-200"
+            style={{ width: `${progressPct}%` }}
+          />
+        </div>
+      </section>
+
+      {/* Quick Add Habit */}
+      <form onSubmit={handleAddHabit} className="flex gap-2">
+        <div className="flex-1">
+          <Input
+            aria-label="Habit name"
+            placeholder="Habit name (Enter to add)"
+            value={newHabitName}
+            maxLength={60}
+            disabled={!online || createHabitMutation.isPending}
+            onChange={(e) => setNewHabitName(e.target.value)}
+          />
+        </div>
+        <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
+          Add
+        </Button>
+      </form>
+
+      {feedback && (
+        <Toast
+          message={feedback.message}
+          tone={feedback.tone}
+          onDismiss={() => setFeedback(null)}
+        />
+      )}
+
+      {/* Habit List */}
+      {habitsQuery.isLoading || logsQuery.isLoading ? (
+        <div className="space-y-3">
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+          <Skeleton className="h-24 w-full" />
+        </div>
+      ) : habitsQuery.isError || logsQuery.isError ? (
+        <Toast
+          tone="error"
+          message="Failed to load habits. Please retry."
+          onDismiss={() => {
+            void habitsQuery.refetch();
+            void logsQuery.refetch();
+          }}
+        />
+      ) : visibleHabits.length === 0 ? (
+        <EmptyState
+          title="No active habits yet"
+          description="Type a habit name above and press Enter to start building your proof."
+        />
+      ) : (
+        <div className="space-y-3">
+          {visibleHabits.map((habit) => {
+            const currentLog = logLookup.get(`${habit.id}:${selectedDate}`);
+            const stripDays = Array.from({ length: 7 }, (_, i) => {
+              const d = addDays(stripFrom, i);
+              return {
+                date: d,
+                status: logLookup.get(`${habit.id}:${d}`)?.status ?? null,
+              };
+            });
+
+            return (
+              <HabitRow
+                key={habit.id}
+                habitId={habit.id}
+                name={habit.name}
+                status={currentLog?.status ?? null}
+                note={currentLog?.note}
+                streak={streakLookup.get(habit.id) ?? 0}
+                stripDays={stripDays}
+                disabled={!online}
+                onSelectStatus={(next) =>
+                  markMutation.mutate({
+                    habitId: habit.id,
+                    date: selectedDate,
+                    status: next,
+                    note: currentLog?.note ?? '',
+                  })
+                }
+                onOpenNote={() =>
+                  setNoteDialog({
+                    habitId: habit.id,
+                    habitName: habit.name,
+                    status: currentLog?.status ?? 'done',
+                    note: currentLog?.note ?? '',
+                  })
+                }
+                onOpenDetail={() => navigate(`/habits/${habit.id}`)}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      <Dialog
+        open={noteDialog !== null}
+        title={noteDialog ? `Note — ${noteDialog.habitName}` : 'Note'}
+        onClose={() => setNoteDialog(null)}
+      >
+        {noteDialog && (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              markMutation.mutate({
+                habitId: noteDialog.habitId,
+                date: selectedDate,
+                status: noteDialog.status,
+                note: noteDialog.note,
+              });
+              setNoteDialog(null);
+            }}
+            className="space-y-4"
+          >
+            <Input
+              label="Optional note (max 200 chars)"
+              maxLength={200}
+              value={noteDialog.note}
+              onChange={(e) =>
+                setNoteDialog((prev) => (prev ? { ...prev, note: e.target.value } : null))
+              }
+              placeholder="How did it go?"
+            />
+            <div className="flex justify-end gap-2">
+              <Button variant="secondary" onClick={() => setNoteDialog(null)}>
+                Cancel
+              </Button>
+              <Button type="submit">Save note</Button>
+            </div>
+          </form>
+        )}
+      </Dialog>
+    </div>
+  );
+}
