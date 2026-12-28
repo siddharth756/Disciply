@@ -3,10 +3,10 @@
 |---|---|---|
 | 01 | done | Created `docs/PRD.md` and `docs/METRICS.md` with requirements, user stories (all 5 screens + empty/loading/error/offline states), metric definitions, and verification walkthroughs. |
 | 02 | done | Created `docs/ARCHITECTURE.md`, npm workspaces (`shared`, `server`, `client`, `e2e`), strict TS, ESLint, Prettier, `.editorconfig`, `.gitignore`, `.env.example`, `GET /api/health`, Vite `/api` proxy, and GitHub Actions CI. |
-| 03 | pending | |
-| 04 | pending | |
-| 05 | pending | |
-| 06 | pending | |
+| 03 | done | Mongoose models (`User`, `Habit`, `Log`, `RateLimit`), unique/TTL indexes, serverless connection cache, dev-only seed script, `docs/DATABASE.md`, and `mongodb-memory-server` tests. |
+| 04 | done | Express 5 security foundation (`helmet`, 64kb JSON limit, request ID, origin check), bcrypt-12 + 7-day `httpOnly` JWT cookie auth, MongoDB TTL login rate limiter, and Supertest auth suite. |
+| 05 | done | Habits & Logs API (`/api/habits`, `/api/habits/:id/logs/:date`, `/api/logs`, `/api/export.csv`), 3-day edit window, cross-user isolation, `docs/API.md`, and fake-clock IST boundary tests. |
+| 06 | done | Pure-function stats engine (`completion`, `currentStreak`, `bestStreak`, `totalDone`, `dayIntensity`, `computeOverviewStats`, `computeHabitDetailStats`) and `/api/stats/*` endpoints. |
 | 07 | pending | |
 | 08 | pending | |
 | 09 | pending | |

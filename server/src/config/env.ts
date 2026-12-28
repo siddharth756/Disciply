@@ -10,6 +10,10 @@ const EnvSchema = z.object({
     .min(32, 'JWT_SECRET must be at least 32 characters')
     .default('dev-only-insecure-secret-change-in-production-32chars'),
   CLIENT_ORIGIN: z.string().url().default('http://localhost:5173'),
+  ALLOW_REGISTRATION: z
+    .enum(['true', 'false'])
+    .default('true')
+    .transform((v) => v === 'true'),
 });
 
 export type Env = z.infer<typeof EnvSchema>;
