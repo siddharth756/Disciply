@@ -13,6 +13,7 @@ import {
 } from 'recharts';
 import type { StatsRange } from '@proof/shared';
 import { api } from '../lib/api.js';
+import { formatShortDate } from '../lib/formatDate.js';
 import { queryKeys } from '../lib/queryKeys.js';
 import { Button, EmptyState, Heatmap, Skeleton, StatTile, Toast } from '../components/ui/index.js';
 
@@ -77,7 +78,7 @@ export function ProofPage() {
       : undefined;
 
   const weeklyChartData = data.weeklySeries.map((w) => ({
-    week: w.weekStart.slice(5),
+    week: formatShortDate(w.weekStart),
     pct: w.percentage ?? 0,
     doneDays: w.doneDays,
     eligibleDays: w.eligibleDays,

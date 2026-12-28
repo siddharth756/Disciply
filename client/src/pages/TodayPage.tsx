@@ -12,6 +12,7 @@ import {
   type UserPublic,
 } from '@proof/shared';
 import { api, ApiRequestError } from '../lib/api.js';
+import { formatDisplayDate } from '../lib/formatDate.js';
 import { queryKeys } from '../lib/queryKeys.js';
 import { useOnlineStatus } from '../lib/useOnlineStatus.js';
 import {
@@ -29,6 +30,13 @@ function getGreeting(): string {
   if (hour < 12) return 'Good morning';
   if (hour < 18) return 'Good afternoon';
   return 'Good evening';
+}
+
+function getMondayOfWeek(dateStr: string): string {
+  const parts = dateStr.split('-').map(Number);
+  const day = new Date(Date.UTC(parts[0] ?? 0, (parts[1] ?? 1) - 1, parts[2] ?? 1)).getUTCDay();
+  const offsetToMonday = day === 0 ? -6 : 1 - day;
+  return addDays(dateStr, offsetToMonday);
 }
 
 export function TodayPage() {
@@ -80,16 +88,18 @@ export function TodayPage() {
     [today],
   );
 
-  const stripFrom = addDays(selectedDate, -6);
+  const weekStart = getMondayOfWeek(selectedDate);
 
   const habitsQuery = useQuery({
     queryKey: queryKeys.habits,
     queryFn: async () => (await api.habits.list()).habits,
   });
 
+  const logsCacheKey = queryKeys.logs(addDays(today, -14), today);
+
   const logsQuery = useQuery({
-    queryKey: queryKeys.logs(addDays(today, -8), today),
-    queryFn: async () => (await api.logs.query(addDays(today, -8), today)).logs,
+    queryKey: logsCacheKey,
+    queryFn: async () => (await api.logs.query(addDays(today, -14), today)).logs,
   });
 
   const overviewQuery = useQuery({
@@ -123,8 +133,6 @@ export function TodayPage() {
       });
     },
   });
-
-  const logsCacheKey = queryKeys.logs(addDays(today, -8), today);
 
   const markMutation = useMutation({
     mutationFn: async (vars: {
@@ -245,11 +253,12 @@ export function TodayPage() {
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
             <span>
-              {user ? `${getGreeting()}, ${user.name}` : 'Daily Check-in'} · {selectedDate}
+              {user ? `${getGreeting()}, ${user.name}` : 'Daily Check-in'} ·{' '}
+              {formatDisplayDate(selectedDate)}
             </span>
           </p>
           <h1 className="font-display mt-1 text-2xl font-bold text-[var(--ink)] sm:text-3xl">
-            {selectedDate === today ? 'Today' : selectedDate}
+            {selectedDate === today ? 'Today' : formatDisplayDate(selectedDate)}
           </h1>
         </div>
 
@@ -329,10 +338,11 @@ export function TodayPage() {
               {visibleHabits.map((habit) => {
                 const currentLog = logLookup.get(`${habit.id}:${selectedDate}`);
                 const stripDays = Array.from({ length: 7 }, (_, i) => {
-                  const d = addDays(stripFrom, i);
+                  const d = addDays(weekStart, i);
                   return {
                     date: d,
                     status: logLookup.get(`${habit.id}:${d}`)?.status ?? null,
+                    isCurrent: d === selectedDate,
                   };
                 });
 
@@ -412,7 +422,7 @@ export function TodayPage() {
               <div>
                 <p className="tabular-nums text-base font-semibold text-[var(--ink)]">
                   {doneCountForDay} of {totalForDay} done{' '}
-                  {selectedDate === today ? 'today' : `on ${selectedDate}`}
+                  {selectedDate === today ? 'today' : `on ${formatDisplayDate(selectedDate)}`}
                 </p>
                 <p className="mt-1 text-xs text-[var(--ink-muted)]">
                   {totalForDay === 0

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { HeatmapDay } from '@proof/shared';
+import { formatDisplayDate } from '../../lib/formatDate.js';
 
 export interface HeatmapProps {
   days: HeatmapDay[];
@@ -97,7 +98,7 @@ export function Heatmap({ days }: HeatmapProps) {
       </p>
 
       {/* Fits full width on desktop without scrollbar; scrolls horizontally on mobile */}
-      <div ref={scrollRef} className="mt-4 overflow-x-auto pb-1">
+      <div ref={scrollRef} className="mt-4 overflow-x-auto p-1">
         <div className="flex min-w-[740px] gap-2 lg:min-w-0 lg:w-full">
           <div
             className="flex shrink-0 flex-col justify-between pt-5 text-[10px] font-medium text-[var(--ink-muted)]"
@@ -136,7 +137,7 @@ export function Heatmap({ days }: HeatmapProps) {
                         key={cell.date}
                         type="button"
                         onClick={() => setSelected(cell)}
-                        aria-label={`${cell.date}: ${cell.doneCount} of ${cell.activeCount} habits done`}
+                        aria-label={`${formatDisplayDate(cell.date)}: ${cell.doneCount} of ${cell.activeCount} habits done`}
                         className={`aspect-square w-full rounded-[3px] transition-transform hover:scale-110 ${getIntensityClasses(cell)} ${
                           selected?.date === cell.date
                             ? 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--surface)]'
@@ -160,7 +161,7 @@ export function Heatmap({ days }: HeatmapProps) {
 
       {selected && (
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3.5 py-2 text-xs text-[var(--ink)]">
-          <span className="tabular-nums font-semibold">{selected.date}</span>
+          <span className="tabular-nums font-semibold">{formatDisplayDate(selected.date)}</span>
           <span className="tabular-nums text-[var(--ink-muted)]">
             {selected.activeCount === 0
               ? 'No active habits on this day'

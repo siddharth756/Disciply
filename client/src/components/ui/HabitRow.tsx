@@ -79,14 +79,14 @@ export function HabitRow({
         </div>
 
         <div className="mt-2.5 flex flex-wrap items-center gap-3">
-          <div className="flex items-end gap-1" aria-label="Last 7 days">
-            {stripDays.map((d, idx) => {
-              const isLast = idx === stripDays.length - 1;
+          <div className="flex items-end gap-1" aria-label="This week Monday to Sunday">
+            {stripDays.map((d) => {
+              const isSelected = Boolean(d.isCurrent);
               return (
                 <div key={d.date} className="flex flex-col items-center gap-0.5">
                   <span
                     className={`text-[9px] leading-none ${
-                      isLast ? 'font-bold text-[var(--ink)]' : 'text-[var(--ink-muted)]'
+                      isSelected ? 'font-bold text-[var(--ink)]' : 'text-[var(--ink-muted)]'
                     }`}
                     aria-hidden="true"
                   >
@@ -100,7 +100,7 @@ export function HabitRow({
                         : d.status === 'missed'
                           ? 'bg-[var(--missed)] text-[var(--missed-ink)]'
                           : 'border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-muted)]'
-                    } ${isLast ? 'ring-1 ring-[var(--border-strong)]' : ''}`}
+                    } ${isSelected ? 'ring-1 ring-[var(--border-strong)]' : ''}`}
                   >
                     {d.status === 'done' ? (
                       <Check className="h-3 w-3 stroke-[2.5]" aria-hidden="true" />

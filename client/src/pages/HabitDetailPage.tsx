@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useParams } from 'react-router-dom';
 import { HabitNameSchema } from '@proof/shared';
 import { api, ApiRequestError } from '../lib/api.js';
+import { formatDisplayDate } from '../lib/formatDate.js';
 import { queryKeys } from '../lib/queryKeys.js';
 import { Button, Dialog, Input, Skeleton, StatTile, Toast } from '../components/ui/index.js';
 
@@ -99,7 +100,7 @@ export function HabitDetailPage() {
       <header className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-            Started {data.habit.startDate}
+            Started {formatDisplayDate(data.habit.startDate)}
             {data.habit.archivedAt ? ' · Archived' : ''}
           </p>
           <h1 className="font-display mt-1 text-2xl font-bold text-[var(--ink)] sm:text-3xl">
@@ -224,7 +225,9 @@ export function HabitDetailPage() {
             {data.logs.slice(0, 60).map((log) => (
               <li key={log.id} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="min-w-0">
-                  <span className="tabular-nums font-medium text-[var(--ink)]">{log.date}</span>
+                  <span className="tabular-nums font-medium text-[var(--ink)]">
+                    {formatDisplayDate(log.date)}
+                  </span>
                   {log.note && (
                     <p className="truncate text-xs text-[var(--ink-muted)]">{log.note}</p>
                   )}
