@@ -2,7 +2,7 @@
 | Episode | Status | Notes |
 |---|---|---|
 | 01 | done | Created `docs/PRD.md` and `docs/METRICS.md` with requirements, user stories (all 5 screens + empty/loading/error/offline states), metric definitions, and verification walkthroughs. |
-| 02 | pending | |
+| 02 | done | Created `docs/ARCHITECTURE.md`, npm workspaces (`shared`, `server`, `client`, `e2e`), strict TS, ESLint, Prettier, `.editorconfig`, `.gitignore`, `.env.example`, `GET /api/health`, Vite `/api` proxy, and GitHub Actions CI. |
 | 03 | pending | |
 | 04 | pending | |
 | 05 | pending | |

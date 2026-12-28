@@ -1,0 +1,11 @@
+{
+  "name": "@proof/e2e",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "echo \"No e2e tests yet\""
+  },
+  "devDependencies": {}
+}
