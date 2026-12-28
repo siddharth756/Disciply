@@ -1,10 +1,12 @@
 import { Check, Circle, Flame, MessageSquare, X } from 'lucide-react';
 import type { LogStatus } from '@proof/shared';
+import { formatDisplayDate } from '../../lib/formatDate.js';
 import { MarkToggle } from './MarkToggle.js';
 
 export interface StripDay {
   date: string;
   status: LogStatus | null;
+  isCurrent?: boolean;
 }
 
 export interface HabitRowProps {
@@ -18,6 +20,14 @@ export interface HabitRowProps {
   onSelectStatus: (next: LogStatus | null) => void;
   onOpenNote?: () => void;
   onOpenDetail?: () => void;
+}
+
+const SHORT_WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S'] as const;
+
+function getShortWeekday(dateStr: string): string {
+  const parts = dateStr.split('-').map(Number);
+  const day = new Date(Date.UTC(parts[0] ?? 0, (parts[1] ?? 1) - 1, parts[2] ?? 1)).getUTCDay();
+  return SHORT_WEEKDAYS[day] ?? '';
 }
 
 export function HabitRow({
@@ -68,29 +78,41 @@ export function HabitRow({
           </span>
         </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1" aria-label="Last 7 days">
-            {stripDays.map((d) => (
-              <span
-                key={d.date}
-                title={`${d.date}: ${d.status ?? 'unmarked'}`}
-                className={`inline-flex h-5 w-5 items-center justify-center rounded-[4px] transition-colors ${
-                  d.status === 'done'
-                    ? 'bg-[var(--done)] text-[var(--done-ink)]'
-                    : d.status === 'missed'
-                      ? 'bg-[var(--missed)] text-[var(--missed-ink)]'
-                      : 'border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-muted)]'
-                }`}
-              >
-                {d.status === 'done' ? (
-                  <Check className="h-3 w-3 stroke-[2.5]" aria-hidden="true" />
-                ) : d.status === 'missed' ? (
-                  <X className="h-3 w-3" aria-hidden="true" />
-                ) : (
-                  <Circle className="h-1.5 w-1.5 opacity-40" aria-hidden="true" />
-                )}
-              </span>
-            ))}
+        <div className="mt-2.5 flex flex-wrap items-center gap-3">
+          <div className="flex items-end gap-1" aria-label="Last 7 days">
+            {stripDays.map((d, idx) => {
+              const isLast = idx === stripDays.length - 1;
+              return (
+                <div key={d.date} className="flex flex-col items-center gap-0.5">
+                  <span
+                    className={`text-[9px] leading-none ${
+                      isLast ? 'font-bold text-[var(--ink)]' : 'text-[var(--ink-muted)]'
+                    }`}
+                    aria-hidden="true"
+                  >
+                    {getShortWeekday(d.date)}
+                  </span>
+                  <span
+                    title={`${formatDisplayDate(d.date)}: ${d.status ?? 'unmarked'}`}
+                    className={`inline-flex h-5 w-5 items-center justify-center rounded-[4px] transition-colors ${
+                      d.status === 'done'
+                        ? 'bg-[var(--done)] text-[var(--done-ink)]'
+                        : d.status === 'missed'
+                          ? 'bg-[var(--missed)] text-[var(--missed-ink)]'
+                          : 'border border-[var(--border)] bg-[var(--bg)] text-[var(--ink-muted)]'
+                    } ${isLast ? 'ring-1 ring-[var(--border-strong)]' : ''}`}
+                  >
+                    {d.status === 'done' ? (
+                      <Check className="h-3 w-3 stroke-[2.5]" aria-hidden="true" />
+                    ) : d.status === 'missed' ? (
+                      <X className="h-3 w-3" aria-hidden="true" />
+                    ) : (
+                      <Circle className="h-1.5 w-1.5 opacity-40" aria-hidden="true" />
+                    )}
+                  </span>
+                </div>
+              );
+            })}
           </div>
 
           {onOpenNote && (

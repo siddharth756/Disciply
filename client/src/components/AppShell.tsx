@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { getTodayInTimezone } from '@proof/shared';
 import { api } from '../lib/api.js';
+import { formatDisplayDate } from '../lib/formatDate.js';
 import { queryKeys } from '../lib/queryKeys.js';
 import { useOnlineStatus } from '../lib/useOnlineStatus.js';
 import { ThemeToggle } from './ui/ThemeToggle.js';
@@ -123,7 +124,7 @@ export function AppShell() {
           <div className="flex items-center gap-2.5 sm:gap-3">
             <div className="hidden items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--surface-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--ink-muted)] sm:inline-flex">
               <Calendar className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="tabular-nums">{todayStr}</span>
+              <span className="tabular-nums">{formatDisplayDate(todayStr)}</span>
             </div>
             <ThemeToggle />
           </div>
