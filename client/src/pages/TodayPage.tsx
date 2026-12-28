@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { CalendarDays, Plus } from 'lucide-react';
+import { ArrowRight, CalendarDays, Flame, Plus } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -233,10 +233,14 @@ export function TodayPage() {
   const progressPct = totalForDay === 0 ? 0 : Math.round((doneCountForDay / totalForDay) * 100);
   const user: UserPublic | undefined = meQuery.data;
 
+  const ringRadius = 40;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference - (progressPct / 100) * ringCircumference;
+
   return (
     <div className="space-y-6">
       {/* Header & Editing Window */}
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <header className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />
@@ -244,13 +248,13 @@ export function TodayPage() {
               {user ? `${getGreeting()}, ${user.name}` : 'Daily Check-in'} · {selectedDate}
             </span>
           </p>
-          <h1 className="font-display mt-1 text-3xl font-bold text-[var(--ink)]">
+          <h1 className="font-display mt-1 text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             {selectedDate === today ? 'Today' : selectedDate}
           </h1>
         </div>
 
         <div
-          className="inline-flex flex-wrap gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1 shadow-[var(--shadow-xs)]"
+          className="inline-flex flex-wrap gap-1 self-start rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:self-auto"
           role="group"
           aria-label="Editing window"
         >
@@ -271,124 +275,199 @@ export function TodayPage() {
         </div>
       </header>
 
-      {/* Hero Daily Discipline Card */}
-      <section
-        aria-label="Daily progress summary"
-        className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:p-5"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
+      {/* Main 12-Column Workspace */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        {/* Left: Quick Add + Habit Ledger (8 cols) */}
+        <div className="space-y-4 lg:col-span-8">
+          <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row">
+            <div className="flex-1">
+              <Input
+                aria-label="Habit name"
+                placeholder="Add a habit (e.g. Read 20 pages) — press Enter"
+                value={newHabitName}
+                maxLength={60}
+                disabled={!online || createHabitMutation.isPending}
+                onChange={(e) => setNewHabitName(e.target.value)}
+              />
+            </div>
+            <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              <span>Add</span>
+            </Button>
+          </form>
+
+          {feedback && (
+            <Toast
+              message={feedback.message}
+              tone={feedback.tone}
+              onDismiss={() => setFeedback(null)}
+            />
+          )}
+
+          {habitsQuery.isLoading || logsQuery.isLoading ? (
+            <div className="space-y-3">
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+              <Skeleton className="h-24 w-full" />
+            </div>
+          ) : habitsQuery.isError || logsQuery.isError ? (
+            <Toast
+              tone="error"
+              message="Failed to load habits. Please retry."
+              onDismiss={() => {
+                void habitsQuery.refetch();
+                void logsQuery.refetch();
+              }}
+            />
+          ) : visibleHabits.length === 0 ? (
+            <EmptyState
+              title="No active habits yet"
+              description="Type a habit name above and press Enter to start building measurable proof."
+            />
+          ) : (
+            <div className="space-y-3">
+              {visibleHabits.map((habit) => {
+                const currentLog = logLookup.get(`${habit.id}:${selectedDate}`);
+                const stripDays = Array.from({ length: 7 }, (_, i) => {
+                  const d = addDays(stripFrom, i);
+                  return {
+                    date: d,
+                    status: logLookup.get(`${habit.id}:${d}`)?.status ?? null,
+                  };
+                });
+
+                return (
+                  <HabitRow
+                    key={habit.id}
+                    habitId={habit.id}
+                    name={habit.name}
+                    status={currentLog?.status ?? null}
+                    note={currentLog?.note}
+                    streak={streakLookup.get(habit.id) ?? 0}
+                    stripDays={stripDays}
+                    disabled={!online}
+                    onSelectStatus={(next) =>
+                      markMutation.mutate({
+                        habitId: habit.id,
+                        date: selectedDate,
+                        status: next,
+                        note: currentLog?.note ?? '',
+                      })
+                    }
+                    onOpenNote={() =>
+                      setNoteDialog({
+                        habitId: habit.id,
+                        habitName: habit.name,
+                        status: currentLog?.status ?? 'done',
+                        note: currentLog?.note ?? '',
+                      })
+                    }
+                    onOpenDetail={() => navigate(`/habits/${habit.id}`)}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Right: Daily Discipline Summary & Proof Snapshot (4 cols) */}
+        <aside className="space-y-4 lg:col-span-4">
+          <section
+            aria-label="Daily progress summary"
+            className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)]"
+          >
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
               Daily Discipline Score
             </p>
-            <p className="tabular-nums mt-1 text-base font-semibold text-[var(--ink)]">
-              {doneCountForDay} of {totalForDay} done{' '}
-              {selectedDate === today ? 'today' : `on ${selectedDate}`}
-            </p>
-          </div>
-          <span className="font-display tabular-nums rounded-lg bg-[var(--done-soft)] px-3 py-1 text-xl font-bold text-[var(--done)]">
-            {progressPct}%
-          </span>
-        </div>
-        <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
-          <div
-            className="h-full rounded-full bg-[var(--done)] transition-all duration-300 ease-out"
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-      </section>
 
-      {/* Quick Add Habit */}
-      <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row">
-        <div className="flex-1">
-          <Input
-            aria-label="Habit name"
-            placeholder="Add a habit (e.g. Read 20 pages) — press Enter"
-            value={newHabitName}
-            maxLength={60}
-            disabled={!online || createHabitMutation.isPending}
-            onChange={(e) => setNewHabitName(e.target.value)}
-          />
-        </div>
-        <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Add</span>
-        </Button>
-      </form>
+            <div className="mt-4 flex items-center gap-5">
+              <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
+                <svg className="h-24 w-24 -rotate-90" viewBox="0 0 96 96" aria-hidden="true">
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="var(--surface-subtle)"
+                    strokeWidth="8"
+                  />
+                  <circle
+                    cx="48"
+                    cy="48"
+                    r={ringRadius}
+                    fill="none"
+                    stroke="var(--done)"
+                    strokeWidth="8"
+                    strokeLinecap="round"
+                    strokeDasharray={ringCircumference}
+                    strokeDashoffset={ringOffset}
+                    className="transition-all duration-300 ease-out"
+                  />
+                </svg>
+                <span className="font-display tabular-nums absolute text-xl font-bold text-[var(--ink)]">
+                  {progressPct}%
+                </span>
+              </div>
 
-      {feedback && (
-        <Toast
-          message={feedback.message}
-          tone={feedback.tone}
-          onDismiss={() => setFeedback(null)}
-        />
-      )}
+              <div>
+                <p className="tabular-nums text-base font-semibold text-[var(--ink)]">
+                  {doneCountForDay} of {totalForDay} done{' '}
+                  {selectedDate === today ? 'today' : `on ${selectedDate}`}
+                </p>
+                <p className="mt-1 text-xs text-[var(--ink-muted)]">
+                  {totalForDay === 0
+                    ? 'Add your first habit to begin.'
+                    : doneCountForDay === totalForDay
+                      ? 'All habits completed for this day.'
+                      : `${totalForDay - doneCountForDay} remaining to complete today.`}
+                </p>
+              </div>
+            </div>
 
-      {/* Habit Ledger List */}
-      {habitsQuery.isLoading || logsQuery.isLoading ? (
-        <div className="space-y-3">
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-          <Skeleton className="h-24 w-full" />
-        </div>
-      ) : habitsQuery.isError || logsQuery.isError ? (
-        <Toast
-          tone="error"
-          message="Failed to load habits. Please retry."
-          onDismiss={() => {
-            void habitsQuery.refetch();
-            void logsQuery.refetch();
-          }}
-        />
-      ) : visibleHabits.length === 0 ? (
-        <EmptyState
-          title="No active habits yet"
-          description="Type a habit name above and press Enter to start building measurable proof."
-        />
-      ) : (
-        <div className="space-y-3">
-          {visibleHabits.map((habit) => {
-            const currentLog = logLookup.get(`${habit.id}:${selectedDate}`);
-            const stripDays = Array.from({ length: 7 }, (_, i) => {
-              const d = addDays(stripFrom, i);
-              return {
-                date: d,
-                status: logLookup.get(`${habit.id}:${d}`)?.status ?? null,
-              };
-            });
-
-            return (
-              <HabitRow
-                key={habit.id}
-                habitId={habit.id}
-                name={habit.name}
-                status={currentLog?.status ?? null}
-                note={currentLog?.note}
-                streak={streakLookup.get(habit.id) ?? 0}
-                stripDays={stripDays}
-                disabled={!online}
-                onSelectStatus={(next) =>
-                  markMutation.mutate({
-                    habitId: habit.id,
-                    date: selectedDate,
-                    status: next,
-                    note: currentLog?.note ?? '',
-                  })
-                }
-                onOpenNote={() =>
-                  setNoteDialog({
-                    habitId: habit.id,
-                    habitName: habit.name,
-                    status: currentLog?.status ?? 'done',
-                    note: currentLog?.note ?? '',
-                  })
-                }
-                onOpenDetail={() => navigate(`/habits/${habit.id}`)}
+            <div className="mt-4 h-2 w-full overflow-hidden rounded-full bg-[var(--surface-subtle)]">
+              <div
+                className="h-full rounded-full bg-[var(--done)] transition-all duration-300 ease-out"
+                style={{ width: `${progressPct}%` }}
               />
-            );
-          })}
-        </div>
-      )}
+            </div>
+          </section>
+
+          {overviewQuery.data && (
+            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)]">
+              <div className="flex items-center justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
+                  Momentum Snapshot
+                </p>
+                <Flame className="h-4 w-4 text-[var(--done)]" aria-hidden="true" />
+              </div>
+
+              <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="rounded-lg bg-[var(--surface-subtle)] p-3">
+                  <p className="text-[11px] text-[var(--ink-muted)]">Current Streak</p>
+                  <p className="font-display tabular-nums mt-0.5 text-xl font-bold text-[var(--ink)]">
+                    {overviewQuery.data.currentOverallStreak}d
+                  </p>
+                </div>
+                <div className="rounded-lg bg-[var(--surface-subtle)] p-3">
+                  <p className="text-[11px] text-[var(--ink-muted)]">Total Done</p>
+                  <p className="font-display tabular-nums mt-0.5 text-xl font-bold text-[var(--done)]">
+                    {overviewQuery.data.totalDoneAllTime}
+                  </p>
+                </div>
+              </div>
+
+              <Button
+                variant="secondary"
+                className="mt-4 w-full"
+                onClick={() => navigate('/proof')}
+              >
+                <span>Open Proof Dashboard</span>
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </section>
+          )}
+        </aside>
+      </div>
 
       <Dialog
         open={noteDialog !== null}

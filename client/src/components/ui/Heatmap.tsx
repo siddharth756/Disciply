@@ -70,7 +70,7 @@ export function Heatmap({ days }: HeatmapProps) {
   return (
     <section
       aria-label="365-day discipline heatmap"
-      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:p-5"
+      className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] sm:p-6"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -78,7 +78,7 @@ export function Heatmap({ days }: HeatmapProps) {
             365-Day Wall of Proof
           </h2>
           <p className="text-xs text-[var(--ink-muted)]">
-            Tap any square to inspect that day&apos;s evidence
+            Click any square to inspect that day&apos;s evidence
           </p>
         </div>
 
@@ -96,10 +96,13 @@ export function Heatmap({ days }: HeatmapProps) {
         365-day heatmap summary: {totalDone} total completions across {activeDaysWithDone} active days.
       </p>
 
-      <div ref={scrollRef} className="mt-4 overflow-x-auto pb-2">
-        <div className="inline-flex gap-2">
-          {/* Weekday Axis */}
-          <div className="flex flex-col justify-between pt-5 text-[10px] font-medium text-[var(--ink-muted)]" aria-hidden="true">
+      {/* Fits full width on desktop without scrollbar; scrolls horizontally on mobile */}
+      <div ref={scrollRef} className="mt-4 overflow-x-auto pb-1">
+        <div className="flex min-w-[740px] gap-2 lg:min-w-0 lg:w-full">
+          <div
+            className="flex shrink-0 flex-col justify-between pt-5 text-[10px] font-medium text-[var(--ink-muted)]"
+            aria-hidden="true"
+          >
             <span className="h-3.5 leading-[14px]" />
             <span className="h-3.5 leading-[14px]">Mon</span>
             <span className="h-3.5 leading-[14px]" />
@@ -109,7 +112,7 @@ export function Heatmap({ days }: HeatmapProps) {
             <span className="h-3.5 leading-[14px]" />
           </div>
 
-          <div className="inline-flex flex-col gap-1.5">
+          <div className="flex flex-1 flex-col gap-1.5">
             <div className="flex gap-1 text-[10px] font-medium text-[var(--ink-muted)]">
               {columns.map((col, idx) => {
                 const firstDay = col.find((c) => c !== null);
@@ -117,7 +120,7 @@ export function Heatmap({ days }: HeatmapProps) {
                 const monthIndex = firstDay ? Number(firstDay.date.split('-')[1]) - 1 : -1;
                 const showLabel = firstDay && dayOfMonth <= 7;
                 return (
-                  <div key={idx} className="w-3.5 shrink-0 text-left">
+                  <div key={idx} className="min-w-0 flex-1 text-left">
                     {showLabel ? (MONTH_NAMES[monthIndex] ?? '') : ''}
                   </div>
                 );
@@ -126,7 +129,7 @@ export function Heatmap({ days }: HeatmapProps) {
 
             <div className="flex gap-1">
               {columns.map((col, colIdx) => (
-                <div key={colIdx} className="flex flex-col gap-1">
+                <div key={colIdx} className="flex min-w-0 flex-1 flex-col gap-1">
                   {col.map((cell, rowIdx) =>
                     cell ? (
                       <button
@@ -134,7 +137,7 @@ export function Heatmap({ days }: HeatmapProps) {
                         type="button"
                         onClick={() => setSelected(cell)}
                         aria-label={`${cell.date}: ${cell.doneCount} of ${cell.activeCount} habits done`}
-                        className={`h-3.5 w-3.5 rounded-[3px] transition-transform hover:scale-110 ${getIntensityClasses(cell)} ${
+                        className={`aspect-square w-full rounded-[3px] transition-transform hover:scale-110 ${getIntensityClasses(cell)} ${
                           selected?.date === cell.date
                             ? 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--surface)]'
                             : ''
@@ -143,7 +146,7 @@ export function Heatmap({ days }: HeatmapProps) {
                     ) : (
                       <span
                         key={`empty-${colIdx}-${rowIdx}`}
-                        className="h-3.5 w-3.5"
+                        className="aspect-square w-full"
                         aria-hidden="true"
                       />
                     ),

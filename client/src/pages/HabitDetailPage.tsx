@@ -96,13 +96,13 @@ export function HabitDetailPage() {
         </Button>
       </div>
 
-      <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+      <header className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             Started {data.habit.startDate}
             {data.habit.archivedAt ? ' · Archived' : ''}
           </p>
-          <h1 className="font-display mt-1 text-3xl font-bold text-[var(--ink)]">
+          <h1 className="font-display mt-1 text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             {data.habit.name}
           </h1>
         </div>
