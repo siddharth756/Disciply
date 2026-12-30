@@ -157,3 +157,12 @@
     animation: none;
   }
 }
+
+/* Hide scrollbars globally while preserving scroll functionality */
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+*::-webkit-scrollbar {
+  display: none;
+}
