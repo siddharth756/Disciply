@@ -101,7 +101,7 @@ export function HabitDetailPage() {
           </h1>
         </div>
 
-        <div className="flex flex-wrap gap-2">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
           <Button variant="secondary" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back</span>
