@@ -76,7 +76,6 @@ export function TodayPage() {
     () => [
       { date: today, label: 'Today' },
       { date: addDays(today, -1), label: 'Yesterday' },
-      { date: addDays(today, -2), label: '2 days ago' },
     ],
     [today],
   );
@@ -271,9 +270,9 @@ export function TodayPage() {
           </h1>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
           <div
-            className="grid w-full grid-cols-3 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto"
+            className="grid w-full grid-cols-2 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto"
             role="group"
             aria-label="Editing window"
           >
@@ -300,7 +299,7 @@ export function TodayPage() {
             onChange={(e) => {
               if (e.target.value) setSelectedDate(e.target.value);
             }}
-            className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
+            className="min-h-[38px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] sm:w-auto"
           />
         </div>
       </header>
