@@ -27,7 +27,7 @@ function BrandMark() {
 }
 
 function getPageTitle(pathname: string): string {
-  if (pathname === '/') return 'Today';
+  if (pathname === '/') return '';
   if (pathname.startsWith('/rules-proof')) return 'Rules Proof';
   if (pathname.startsWith('/proof')) return 'Habits Proof';
   if (pathname.startsWith('/habits/')) return 'Detail';
