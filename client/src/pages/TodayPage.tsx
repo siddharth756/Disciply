@@ -265,9 +265,24 @@ export function TodayPage() {
               {user ? user.name : 'Daily Check-in'} · {formatDisplayDate(selectedDate)}
             </span>
           </p>
-          <h1 className="font-display mt-1 text-2xl font-bold text-[var(--ink)] sm:text-3xl">
-            {selectedDate === today ? 'Today' : formatDisplayDate(selectedDate)}
-          </h1>
+          <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+            <h1 className="font-display text-2xl font-bold text-[var(--ink)] sm:text-3xl">
+              {selectedDate === today ? 'Today' : formatDisplayDate(selectedDate)}
+            </h1>
+            <div className="flex items-center gap-2 sm:hidden">
+              <span className="text-xs font-medium text-[var(--ink-muted)]">Custom Date :</span>
+              <input
+                type="date"
+                aria-label="Pick any date to edit"
+                max={today}
+                value={selectedDate}
+                onChange={(e) => {
+                  if (e.target.value) setSelectedDate(e.target.value);
+                }}
+                className="min-h-[36px] w-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] px-2.5 text-xs font-medium text-[var(--ink)]"
+              />
+            </div>
+          </div>
         </div>
 
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
@@ -291,8 +306,7 @@ export function TodayPage() {
               </button>
             ))}
           </div>
-          <div className="flex w-full items-center gap-2 sm:w-auto">
-            <span className="text-xs font-medium text-[var(--ink-muted)] sm:hidden">Custom Date :</span>
+          <div className="hidden items-center gap-2 sm:flex">
             <input
               type="date"
               aria-label="Pick any date to edit"
