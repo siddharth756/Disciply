@@ -62,8 +62,12 @@ export function ProofPage({ type = 'habit' }: { type?: 'habit' | 'rule' }) {
   if (data.activeHabitCount === 0) {
     return (
       <EmptyState
-        title="No active habits yet"
-        description="Add your first habit on the Today screen to start collecting proof."
+        title={type === 'rule' ? 'No active rules yet' : 'No active habits yet'}
+        description={
+          type === 'rule'
+            ? 'Add your first rule on the Today screen to start collecting proof.'
+            : 'Add your first habit on the Today screen to start collecting proof.'
+        }
         action={<Button onClick={() => navigate('/')}>Go to Today</Button>}
       />
     );
