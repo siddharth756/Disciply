@@ -291,16 +291,19 @@ export function TodayPage() {
               </button>
             ))}
           </div>
-          <input
-            type="date"
-            aria-label="Pick any date to edit"
-            max={today}
-            value={selectedDate}
-            onChange={(e) => {
-              if (e.target.value) setSelectedDate(e.target.value);
-            }}
-            className="min-h-[38px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] sm:w-auto"
-          />
+          <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
+            <span className="text-xs font-medium text-[var(--ink-muted)] sm:hidden">Date :</span>
+            <input
+              type="date"
+              aria-label="Pick any date to edit"
+              max={today}
+              value={selectedDate}
+              onChange={(e) => {
+                if (e.target.value) setSelectedDate(e.target.value);
+              }}
+              className="min-h-[38px] flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] sm:w-auto sm:flex-initial"
+            />
+          </div>
         </div>
       </header>
 
