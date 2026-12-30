@@ -270,7 +270,7 @@ export function TodayPage() {
               {selectedDate === today ? 'Today' : formatDisplayDate(selectedDate)}
             </h1>
             <div className="flex items-center gap-2 sm:hidden">
-              <span className="text-xs font-medium text-[var(--ink-muted)]">Custom Date :</span>
+              <span className="text-xs font-medium text-[var(--ink-muted)]">Date :</span>
               <input
                 type="date"
                 aria-label="Pick any date to edit"
