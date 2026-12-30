@@ -291,7 +291,7 @@ export function TodayPage() {
               </button>
             ))}
           </div>
-          <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <span className="text-xs font-medium text-[var(--ink-muted)] sm:hidden">Custom Date :</span>
             <input
               type="date"
@@ -301,7 +301,7 @@ export function TodayPage() {
               onChange={(e) => {
                 if (e.target.value) setSelectedDate(e.target.value);
               }}
-              className="min-h-[38px] flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)] sm:w-auto sm:flex-initial"
+              className="min-h-[38px] w-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
             />
           </div>
         </div>
