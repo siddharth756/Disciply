@@ -25,7 +25,7 @@ const RANGES: Array<{ value: StatsRange; label: string }> = [
 ];
 
 export function ProofPage({ type = 'habit' }: { type?: 'habit' | 'rule' }) {
-  const [range, setRange] = useState<StatsRange>('30');
+  const [range, setRange] = useState<StatsRange>('all');
   const navigate = useNavigate();
 
   const statsQuery = useQuery({
