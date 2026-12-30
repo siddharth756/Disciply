@@ -327,7 +327,7 @@ export function TodayPage() {
                 </span>
               </div>
 
-              <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row">
+              <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row sm:items-start">
                 <div className="flex-1">
                   <Input
                     aria-label="Habit name"
@@ -417,7 +417,7 @@ export function TodayPage() {
                 </span>
               </div>
 
-              <form onSubmit={handleAddRule} className="flex flex-col gap-2 sm:flex-row">
+              <form onSubmit={handleAddRule} className="flex flex-col gap-2 sm:flex-row sm:items-start">
                 <div className="flex-1">
                   <Input
                     aria-label="Rule name"
