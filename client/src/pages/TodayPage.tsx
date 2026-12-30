@@ -101,8 +101,9 @@ export function TodayPage() {
   });
 
   const [newHabitName, setNewHabitName] = useState('');
-  const [newItemType, setNewItemType] = useState<'habit' | 'rule'>('habit');
+  const [newRuleName, setNewRuleName] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
+  const [ruleInputError, setRuleInputError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(
     null,
   );
@@ -117,7 +118,11 @@ export function TodayPage() {
     mutationFn: (payload: { name: string; type: 'habit' | 'rule' }) => api.habits.create(payload),
     onSuccess: ({ habit }) => {
       queryClient.setQueryData<HabitDto[]>(queryKeys.habits, (prev = []) => [...prev, habit]);
-      setNewHabitName('');
+      if (habit.type === 'rule') {
+        setNewRuleName('');
+      } else {
+        setNewHabitName('');
+      }
       setFeedback(null);
       void queryClient.invalidateQueries({ queryKey: ['stats'] });
     },
@@ -198,7 +203,19 @@ export function TodayPage() {
       return;
     }
     setInputError(null);
-    createHabitMutation.mutate({ name: parsed.data.name, type: newItemType });
+    createHabitMutation.mutate({ name: parsed.data.name, type: 'habit' });
+  }
+
+  function handleAddRule(e: FormEvent) {
+    e.preventDefault();
+    if (!online || createHabitMutation.isPending) return;
+    const parsed = HabitCreateSchema.safeParse({ name: newRuleName });
+    if (!parsed.success) {
+      setRuleInputError(parsed.error.issues[0]?.message ?? 'Invalid name');
+      return;
+    }
+    setRuleInputError(null);
+    createHabitMutation.mutate({ name: parsed.data.name, type: 'rule' });
   }
 
   const activeHabits = useMemo(
@@ -290,53 +307,8 @@ export function TodayPage() {
 
       {/* Main 12-Column Workspace */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Left: Quick Add + Habit Ledger (8 cols) */}
+        {/* Left: Habits & Rules Side-by-Side (8 cols) */}
         <div className="space-y-4 lg:col-span-8">
-          <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row">
-            <div
-              className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1"
-              role="group"
-              aria-label="Item type"
-            >
-              {(['habit', 'rule'] as const).map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  onClick={() => setNewItemType(t)}
-                  className={`min-h-[34px] rounded-lg px-3 text-xs font-medium capitalize transition-colors ${
-                    newItemType === t
-                      ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
-                  }`}
-                >
-                  {t}
-                </button>
-              ))}
-            </div>
-            <div className="flex-1">
-              <Input
-                aria-label={newItemType === 'rule' ? 'Rule name' : 'Habit name'}
-                placeholder={
-                  newItemType === 'rule'
-                    ? 'Add a rule (e.g. No revenge trading) — press Enter'
-                    : 'Add a habit (e.g. Read 20 pages) — press Enter'
-                }
-                value={newHabitName}
-                maxLength={60}
-                error={inputError ?? undefined}
-                disabled={!online || createHabitMutation.isPending}
-                onChange={(e) => {
-                  setNewHabitName(e.target.value);
-                  if (inputError) setInputError(null);
-                }}
-              />
-            </div>
-            <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Add {newItemType === 'rule' ? 'Rule' : 'Habit'}</span>
-            </Button>
-          </form>
-
           {feedback && (
             <Toast
               message={feedback.message}
@@ -345,73 +317,187 @@ export function TodayPage() {
             />
           )}
 
-          {habitsQuery.isLoading || logsQuery.isLoading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-              <Skeleton className="h-24 w-full" />
-            </div>
-          ) : habitsQuery.isError || logsQuery.isError ? (
-            <Toast
-              tone="error"
-              message="Failed to load habits. Please retry."
-              onDismiss={() => {
-                void habitsQuery.refetch();
-                void logsQuery.refetch();
-              }}
-            />
-          ) : visibleHabits.length === 0 ? (
-            <EmptyState
-              title="No active habits yet"
-              description="Type a habit name above and press Enter to start building measurable proof."
-            />
-          ) : (
-            <div className="space-y-3">
-              {visibleHabits.map((habit) => {
-                const currentLog = logLookup.get(`${habit.id}:${selectedDate}`);
-                const stripDays = Array.from({ length: 7 }, (_, i) => {
-                  const d = addDays(weekStart, i);
-                  return {
-                    date: d,
-                    status: logLookup.get(`${habit.id}:${d}`)?.status ?? null,
-                    isCurrent: d === selectedDate,
-                  };
-                });
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            {/* HABITS COLUMN */}
+            <section className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)]/50 p-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-base font-semibold text-[var(--ink)]">Habits</h2>
+                <span className="text-xs text-[var(--ink-muted)]">
+                  {visibleHabits.filter((h) => h.type !== 'rule').length} active
+                </span>
+              </div>
 
-                return (
-                  <HabitRow
-                    key={habit.id}
-                    habitId={habit.id}
-                    name={habit.name}
-                    itemType={habit.type}
-                    status={currentLog?.status ?? null}
-                    note={currentLog?.note}
-                    streak={streakLookup.get(habit.id) ?? 0}
-                    stripDays={stripDays}
-                    disabled={!online}
-                    onSelectStatus={(next) =>
-                      markMutation.mutate({
-                        habitId: habit.id,
-                        date: selectedDate,
-                        status: next,
-                        note: currentLog?.note ?? '',
-                      })
-                    }
-                    onOpenNote={() =>
-                      setNoteDialog({
-                        habitId: habit.id,
-                        habitName: habit.name,
-                        status:
-                          currentLog?.status ?? (habit.type === 'rule' ? 'followed' : 'done'),
-                        note: currentLog?.note ?? '',
-                      })
-                    }
-                    onOpenDetail={() => navigate(`/habits/${habit.id}`)}
+              <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row">
+                <div className="flex-1">
+                  <Input
+                    aria-label="Habit name"
+                    placeholder="Add a habit (e.g. Read 20 pages)"
+                    value={newHabitName}
+                    maxLength={60}
+                    error={inputError ?? undefined}
+                    disabled={!online || createHabitMutation.isPending}
+                    onChange={(e) => {
+                      setNewHabitName(e.target.value);
+                      if (inputError) setInputError(null);
+                    }}
                   />
-                );
-              })}
-            </div>
-          )}
+                </div>
+                <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Add Habit</span>
+                </Button>
+              </form>
+
+              {habitsQuery.isLoading || logsQuery.isLoading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-24 w-full" />
+                  <Skeleton className="h-24 w-full" />
+                </div>
+              ) : visibleHabits.filter((h) => h.type !== 'rule').length === 0 ? (
+                <EmptyState
+                  title="No habits yet"
+                  description="Add a daily habit above to start tracking."
+                />
+              ) : (
+                <div className="space-y-3">
+                  {visibleHabits
+                    .filter((h) => h.type !== 'rule')
+                    .map((habit) => {
+                      const currentLog = logLookup.get(`${habit.id}:${selectedDate}`);
+                      const stripDays = Array.from({ length: 7 }, (_, i) => {
+                        const d = addDays(weekStart, i);
+                        return {
+                          date: d,
+                          status: logLookup.get(`${habit.id}:${d}`)?.status ?? null,
+                          isCurrent: d === selectedDate,
+                        };
+                      });
+
+                      return (
+                        <HabitRow
+                          key={habit.id}
+                          habitId={habit.id}
+                          name={habit.name}
+                          itemType="habit"
+                          status={currentLog?.status ?? null}
+                          note={currentLog?.note}
+                          streak={streakLookup.get(habit.id) ?? 0}
+                          stripDays={stripDays}
+                          disabled={!online}
+                          onSelectStatus={(next) =>
+                            markMutation.mutate({
+                              habitId: habit.id,
+                              date: selectedDate,
+                              status: next,
+                              note: currentLog?.note ?? '',
+                            })
+                          }
+                          onOpenNote={() =>
+                            setNoteDialog({
+                              habitId: habit.id,
+                              habitName: habit.name,
+                              status: currentLog?.status ?? 'done',
+                              note: currentLog?.note ?? '',
+                            })
+                          }
+                          onOpenDetail={() => navigate(`/habits/${habit.id}`)}
+                        />
+                      );
+                    })}
+                </div>
+              )}
+            </section>
+
+            {/* RULES COLUMN */}
+            <section className="space-y-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-subtle)]/50 p-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-base font-semibold text-[var(--ink)]">Rules</h2>
+                <span className="text-xs text-[var(--ink-muted)]">
+                  {visibleHabits.filter((h) => h.type === 'rule').length} active
+                </span>
+              </div>
+
+              <form onSubmit={handleAddRule} className="flex flex-col gap-2 sm:flex-row">
+                <div className="flex-1">
+                  <Input
+                    aria-label="Rule name"
+                    placeholder="Add a rule (e.g. No revenge trading)"
+                    value={newRuleName}
+                    maxLength={60}
+                    error={ruleInputError ?? undefined}
+                    disabled={!online || createHabitMutation.isPending}
+                    onChange={(e) => {
+                      setNewRuleName(e.target.value);
+                      if (ruleInputError) setRuleInputError(null);
+                    }}
+                  />
+                </div>
+                <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>Add Rule</span>
+                </Button>
+              </form>
+
+              {habitsQuery.isLoading || logsQuery.isLoading ? (
+                <div className="space-y-3">
+                  <Skeleton className="h-24 w-full" />
+                  <Skeleton className="h-24 w-full" />
+                </div>
+              ) : visibleHabits.filter((h) => h.type === 'rule').length === 0 ? (
+                <EmptyState
+                  title="No rules yet"
+                  description="Add a rule above to track Followed vs Break."
+                />
+              ) : (
+                <div className="space-y-3">
+                  {visibleHabits
+                    .filter((h) => h.type === 'rule')
+                    .map((habit) => {
+                      const currentLog = logLookup.get(`${habit.id}:${selectedDate}`);
+                      const stripDays = Array.from({ length: 7 }, (_, i) => {
+                        const d = addDays(weekStart, i);
+                        return {
+                          date: d,
+                          status: logLookup.get(`${habit.id}:${d}`)?.status ?? null,
+                          isCurrent: d === selectedDate,
+                        };
+                      });
+
+                      return (
+                        <HabitRow
+                          key={habit.id}
+                          habitId={habit.id}
+                          name={habit.name}
+                          itemType="rule"
+                          status={currentLog?.status ?? null}
+                          note={currentLog?.note}
+                          streak={streakLookup.get(habit.id) ?? 0}
+                          stripDays={stripDays}
+                          disabled={!online}
+                          onSelectStatus={(next) =>
+                            markMutation.mutate({
+                              habitId: habit.id,
+                              date: selectedDate,
+                              status: next,
+                              note: currentLog?.note ?? '',
+                            })
+                          }
+                          onOpenNote={() =>
+                            setNoteDialog({
+                              habitId: habit.id,
+                              habitName: habit.name,
+                              status: currentLog?.status ?? 'followed',
+                              note: currentLog?.note ?? '',
+                            })
+                          }
+                          onOpenDetail={() => navigate(`/habits/${habit.id}`)}
+                        />
+                      );
+                    })}
+                </div>
+              )}
+            </section>
+          </div>
         </div>
 
         {/* Right: Daily Discipline Summary & Proof Snapshot (4 cols) */}
