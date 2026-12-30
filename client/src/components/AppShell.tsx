@@ -26,13 +26,8 @@ function BrandMark() {
   );
 }
 
-function getPageTitle(pathname: string): string {
-  if (pathname === '/') return '';
-  if (pathname.startsWith('/rules-proof')) return 'Rules Proof';
-  if (pathname.startsWith('/proof')) return 'Habits Proof';
-  if (pathname.startsWith('/habits/')) return 'Detail';
-  if (pathname.startsWith('/settings')) return 'Settings';
-  return 'Proof';
+function getPageTitle(_pathname: string): string {
+  return '';
 }
 
 export function AppShell() {
