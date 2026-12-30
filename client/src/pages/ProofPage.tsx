@@ -95,7 +95,9 @@ export function ProofPage({ type = 'habit' }: { type?: 'habit' | 'rule' }) {
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             Evidence &amp; Consistency
           </p>
-          <h1 className="font-display mt-1 text-2xl font-bold text-[var(--ink)] sm:text-3xl">Proof</h1>
+          <h1 className="font-display mt-1 text-2xl font-bold text-[var(--ink)] sm:text-3xl">
+            {type === 'rule' ? 'Rules Proof' : 'Habits Proof'}
+          </h1>
           <p className="mt-1 text-sm text-[var(--ink-muted)]">
             {data.windows['30'].eligibleDays > 0
               ? `You completed ${data.windows['30'].doneDays} of ${data.windows['30'].eligibleDays} eligible check-ins in the last 30 days.`
