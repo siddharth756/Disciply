@@ -56,7 +56,7 @@ export function AppShell() {
             <BrandMark />
             <div className="min-w-0">
               <p className="font-display text-lg font-bold leading-tight text-[var(--ink)]">
-                Proof
+                Disciply Proof
               </p>
               <p className="truncate text-xs text-[var(--ink-muted)]">Discipline Ledger</p>
             </div>
@@ -108,8 +108,9 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col pb-20 md:pb-10">
         <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-4 border-b border-[var(--border)] bg-[var(--surface)]/90 px-3 backdrop-blur-md sm:px-5 lg:px-6">
           <div className="flex items-center gap-3">
-            <div className="md:hidden">
+            <div className="flex items-center gap-2.5 md:hidden">
               <BrandMark />
+              <p className="font-display text-base font-bold text-[var(--ink)]">Disciply Proof</p>
             </div>
             <div>
               <p className="font-display text-base font-bold text-[var(--ink)] sm:text-lg">

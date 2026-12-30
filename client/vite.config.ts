@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['icon.svg'],
       manifest: {
-        name: 'Proof — Personal Discipline Ledger',
-        short_name: 'Proof',
+        name: 'Disciply',
+        short_name: 'Disciply',
         description: 'Add a habit, mark it daily, see measurable proof of consistency.',
         theme_color: '#16243A',
         background_color: '#F4F7F9',
