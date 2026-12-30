@@ -1,5 +1,5 @@
 import { Check, Circle, Flame, MessageSquare, X } from 'lucide-react';
-import type { LogStatus } from '@proof/shared';
+import type { HabitType, LogStatus } from '@proof/shared';
 import { formatDisplayDate } from '../../lib/formatDate.js';
 import { MarkToggle } from './MarkToggle.js';
 
@@ -12,6 +12,7 @@ export interface StripDay {
 export interface HabitRowProps {
   habitId: string;
   name: string;
+  itemType?: HabitType;
   status: LogStatus | null;
   note?: string;
   streak: number;
@@ -32,6 +33,7 @@ function getShortWeekday(dateStr: string): string {
 
 export function HabitRow({
   name,
+  itemType = 'habit',
   status,
   note,
   streak,
@@ -133,6 +135,7 @@ export function HabitRow({
       <div className="shrink-0">
         <MarkToggle
           habitName={name}
+          itemType={itemType}
           status={status}
           disabled={disabled}
           onSelect={onSelectStatus}

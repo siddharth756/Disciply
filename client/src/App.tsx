@@ -93,7 +93,8 @@ function AppRoutes() {
           }
         >
           <Route path="/" element={<TodayPage />} />
-          <Route path="/proof" element={<ProofPage />} />
+          <Route path="/proof" element={<ProofPage type="habit" />} />
+          <Route path="/rules-proof" element={<ProofPage type="rule" />} />
           <Route path="/habits/:id" element={<HabitDetailPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>

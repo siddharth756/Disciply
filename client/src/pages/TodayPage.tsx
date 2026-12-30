@@ -101,6 +101,8 @@ export function TodayPage() {
   });
 
   const [newHabitName, setNewHabitName] = useState('');
+  const [newItemType, setNewItemType] = useState<'habit' | 'rule'>('habit');
+  const [inputError, setInputError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(
     null,
   );
@@ -112,7 +114,7 @@ export function TodayPage() {
   } | null>(null);
 
   const createHabitMutation = useMutation({
-    mutationFn: (name: string) => api.habits.create({ name }),
+    mutationFn: (payload: { name: string; type: 'habit' | 'rule' }) => api.habits.create(payload),
     onSuccess: ({ habit }) => {
       queryClient.setQueryData<HabitDto[]>(queryKeys.habits, (prev = []) => [...prev, habit]);
       setNewHabitName('');
@@ -192,13 +194,11 @@ export function TodayPage() {
     if (!online || createHabitMutation.isPending) return;
     const parsed = HabitCreateSchema.safeParse({ name: newHabitName });
     if (!parsed.success) {
-      setFeedback({
-        tone: 'error',
-        message: parsed.error.issues[0]?.message ?? 'Invalid habit name',
-      });
+      setInputError(parsed.error.issues[0]?.message ?? 'Invalid name');
       return;
     }
-    createHabitMutation.mutate(parsed.data.name);
+    setInputError(null);
+    createHabitMutation.mutate({ name: parsed.data.name, type: newItemType });
   }
 
   const activeHabits = useMemo(
@@ -254,25 +254,37 @@ export function TodayPage() {
           </h1>
         </div>
 
-        <div
-          className="grid w-full grid-cols-3 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto"
-          role="group"
-          aria-label="Editing window"
-        >
-          {editableDates.map((d) => (
-            <button
-              key={d.date}
-              type="button"
-              onClick={() => setSelectedDate(d.date)}
-              className={`min-h-[36px] rounded-lg px-3 text-xs font-medium transition-colors ${
-                selectedDate === d.date
-                  ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                  : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
-              }`}
-            >
-              {d.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div
+            className="grid w-full grid-cols-3 gap-1 rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1 sm:inline-flex sm:w-auto"
+            role="group"
+            aria-label="Editing window"
+          >
+            {editableDates.map((d) => (
+              <button
+                key={d.date}
+                type="button"
+                onClick={() => setSelectedDate(d.date)}
+                className={`min-h-[36px] rounded-lg px-3 text-xs font-medium transition-colors ${
+                  selectedDate === d.date
+                    ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                    : 'text-[var(--ink-muted)] hover:bg-[var(--surface-subtle)] hover:text-[var(--ink)]'
+                }`}
+              >
+                {d.label}
+              </button>
+            ))}
+          </div>
+          <input
+            type="date"
+            aria-label="Pick any date to edit"
+            max={today}
+            value={selectedDate}
+            onChange={(e) => {
+              if (e.target.value) setSelectedDate(e.target.value);
+            }}
+            className="min-h-[38px] rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-xs font-medium text-[var(--ink)]"
+          />
         </div>
       </header>
 
@@ -281,19 +293,47 @@ export function TodayPage() {
         {/* Left: Quick Add + Habit Ledger (8 cols) */}
         <div className="space-y-4 lg:col-span-8">
           <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row">
+            <div
+              className="inline-flex rounded-xl border border-[var(--border)] bg-[var(--surface-subtle)] p-1"
+              role="group"
+              aria-label="Item type"
+            >
+              {(['habit', 'rule'] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setNewItemType(t)}
+                  className={`min-h-[34px] rounded-lg px-3 text-xs font-medium capitalize transition-colors ${
+                    newItemType === t
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                      : 'text-[var(--ink-muted)] hover:text-[var(--ink)]'
+                  }`}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
             <div className="flex-1">
               <Input
-                aria-label="Habit name"
-                placeholder="Add a habit (e.g. Read 20 pages) — press Enter"
+                aria-label={newItemType === 'rule' ? 'Rule name' : 'Habit name'}
+                placeholder={
+                  newItemType === 'rule'
+                    ? 'Add a rule (e.g. No revenge trading) — press Enter'
+                    : 'Add a habit (e.g. Read 20 pages) — press Enter'
+                }
                 value={newHabitName}
                 maxLength={60}
+                error={inputError ?? undefined}
                 disabled={!online || createHabitMutation.isPending}
-                onChange={(e) => setNewHabitName(e.target.value)}
+                onChange={(e) => {
+                  setNewHabitName(e.target.value);
+                  if (inputError) setInputError(null);
+                }}
               />
             </div>
             <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
               <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Add</span>
+              <span>Add {newItemType === 'rule' ? 'Rule' : 'Habit'}</span>
             </Button>
           </form>
 
@@ -343,6 +383,7 @@ export function TodayPage() {
                     key={habit.id}
                     habitId={habit.id}
                     name={habit.name}
+                    itemType={habit.type}
                     status={currentLog?.status ?? null}
                     note={currentLog?.note}
                     streak={streakLookup.get(habit.id) ?? 0}
@@ -360,7 +401,8 @@ export function TodayPage() {
                       setNoteDialog({
                         habitId: habit.id,
                         habitName: habit.name,
-                        status: currentLog?.status ?? 'done',
+                        status:
+                          currentLog?.status ?? (habit.type === 'rule' ? 'followed' : 'done'),
                         note: currentLog?.note ?? '',
                       })
                     }

@@ -70,8 +70,12 @@ export const HabitNameSchema = z
   .min(1, 'Habit name is required')
   .max(60, 'Habit name must be 60 characters or less');
 
+export const HabitTypeSchema = z.enum(['habit', 'rule']);
+export type HabitType = z.infer<typeof HabitTypeSchema>;
+
 export const HabitCreateSchema = z.object({
   name: HabitNameSchema,
+  type: HabitTypeSchema.optional().default('habit'),
 });
 export type HabitCreateInput = z.infer<typeof HabitCreateSchema>;
 
@@ -90,6 +94,7 @@ export type HabitUpdateInput = z.infer<typeof HabitUpdateSchema>;
 export const HabitSchema = z.object({
   id: z.string(),
   name: z.string(),
+  type: HabitTypeSchema,
   startDate: CalendarDateSchema,
   archivedAt: z.string().nullable(),
   order: z.number().int(),
@@ -99,7 +104,7 @@ export const HabitSchema = z.object({
 export type HabitDto = z.infer<typeof HabitSchema>;
 
 // Logs
-export const LogStatusSchema = z.enum(['done', 'missed']);
+export const LogStatusSchema = z.enum(['done', 'missed', 'followed', 'break']);
 export type LogStatus = z.infer<typeof LogStatusSchema>;
 
 export const LogUpsertSchema = z.object({

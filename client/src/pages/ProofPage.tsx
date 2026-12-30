@@ -24,13 +24,13 @@ const RANGES: Array<{ value: StatsRange; label: string }> = [
   { value: 'all', label: 'All' },
 ];
 
-export function ProofPage() {
+export function ProofPage({ type = 'habit' }: { type?: 'habit' | 'rule' }) {
   const [range, setRange] = useState<StatsRange>('30');
   const navigate = useNavigate();
 
   const statsQuery = useQuery({
-    queryKey: queryKeys.statsOverview(range),
-    queryFn: () => api.stats.overview(range),
+    queryKey: queryKeys.statsOverview(range, type),
+    queryFn: () => api.stats.overview(range, type),
   });
 
   if (statsQuery.isLoading) {

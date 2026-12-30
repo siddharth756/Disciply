@@ -5,7 +5,7 @@ export interface ILog {
   userId: Types.ObjectId;
   habitId: Types.ObjectId;
   date: string;
-  status: 'done' | 'missed';
+  status: 'done' | 'missed' | 'followed' | 'break';
   note: string;
   createdAt: Date;
   updatedAt: Date;
@@ -35,7 +35,7 @@ const logSchema = new Schema<ILog>(
     },
     status: {
       type: String,
-      enum: ['done', 'missed'],
+      enum: ['done', 'missed', 'followed', 'break'],
       required: true,
     },
     note: {

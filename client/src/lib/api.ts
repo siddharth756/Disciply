@@ -133,8 +133,10 @@ export const api = {
       }),
   },
   stats: {
-    overview: (range: StatsRange) =>
-      requestJson<OverviewStats>(`/api/stats/overview?range=${encodeURIComponent(range)}`),
+    overview: (range: StatsRange, type?: 'habit' | 'rule') =>
+      requestJson<OverviewStats>(
+        `/api/stats/overview?range=${encodeURIComponent(range)}${type ? `&type=${encodeURIComponent(type)}` : ''}`,
+      ),
     habitDetail: (id: string) =>
       requestJson<HabitDetailStats>(`/api/stats/habits/${encodeURIComponent(id)}`),
   },

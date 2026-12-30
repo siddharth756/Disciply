@@ -13,6 +13,9 @@ import {
   type WeeklyPoint,
 } from '@proof/shared';
 
+const isPositive = (status: string | undefined): boolean =>
+  status === 'done' || status === 'followed';
+
 export type LogStatusMap = ReadonlyMap<string, LogStatus>;
 
 const WEEKDAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
@@ -51,7 +54,7 @@ export function completion(
       continue;
     }
     eligibleDays++;
-    if (status === 'done') {
+    if (isPositive(status)) {
       doneDays++;
     }
   }
@@ -77,11 +80,11 @@ export function currentStreak(startDate: string, today: string, logMap: LogStatu
     return 0;
   }
 
-  let cursor = todayStatus === 'done' ? today : addDays(today, -1);
+  let cursor = isPositive(todayStatus) ? today : addDays(today, -1);
   let streak = 0;
 
   while (cursor >= startDate) {
-    if (logMap.get(cursor) !== 'done') {
+    if (!isPositive(logMap.get(cursor))) {
       break;
     }
     streak++;
@@ -104,7 +107,7 @@ export function bestStreak(startDate: string, today: string, logMap: LogStatusMa
   let run = 0;
 
   for (const day of days) {
-    if (logMap.get(day) === 'done') {
+    if (isPositive(logMap.get(day))) {
       run++;
       if (run > best) {
         best = run;
@@ -127,7 +130,7 @@ export function totalDone(startDate: string, today: string, logMap: LogStatusMap
 
   let count = 0;
   for (const [day, status] of logMap.entries()) {
-    if (day >= startDate && day <= today && status === 'done') {
+    if (day >= startDate && day <= today && isPositive(status)) {
       count++;
     }
   }
@@ -148,7 +151,7 @@ export function dayIntensity(
   for (const habit of activeHabits) {
     if (habit.startDate <= date) {
       activeCount++;
-      if (logMapsByHabit.get(habit.id)?.get(date) === 'done') {
+      if (isPositive(logMapsByHabit.get(habit.id)?.get(date))) {
         doneCount++;
       }
     }
@@ -242,7 +245,7 @@ export function computeOverviewStats(
     const map = logMaps.get(habit.id) ?? new Map<string, LogStatus>();
     for (const day of listDateRange(from, prev30End)) {
       prevEligible++;
-      if (map.get(day) === 'done') prevDone++;
+      if (isPositive(map.get(day))) prevDone++;
     }
   }
   const prev30Pct = prevEligible === 0 ? null : Math.round((prevDone / prevEligible) * 100);
@@ -315,7 +318,7 @@ export function computeOverviewStats(
         const status = logMaps.get(habit.id)?.get(day);
         if (day === today && status === undefined) continue;
         wEligible++;
-        if (status === 'done') wDone++;
+        if (isPositive(status)) wDone++;
       }
     }
     weeklySeries.push({
@@ -388,7 +391,7 @@ export function computeHabitDetailStats(
       const bucket = weekdayBuckets[wd];
       if (bucket) {
         bucket.eligibleDays++;
-        if (status === 'done') bucket.doneDays++;
+        if (isPositive(status)) bucket.doneDays++;
       }
     }
   }

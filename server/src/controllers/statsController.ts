@@ -36,9 +36,14 @@ export async function overviewStatsHandler(
 
     if (!user) throw new AppError(401, 'UNAUTHORIZED', 'User not found');
 
+    const typeFilter =
+      req.query.type === 'habit' || req.query.type === 'rule' ? req.query.type : undefined;
+
     const today = getTodayInTimezone(user.timezone, getClock(req));
+    const allHabits = habitDocs.map(toHabitDto);
+    const filteredHabits = typeFilter ? allHabits.filter((h) => h.type === typeFilter) : allHabits;
     const stats = computeOverviewStats(
-      habitDocs.map(toHabitDto),
+      filteredHabits,
       logDocs.map(toLogDto),
       today,
       rangeParsed.data,

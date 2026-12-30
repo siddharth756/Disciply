@@ -54,13 +54,6 @@ async function validateEditableLogDate(
       'Cannot mark a date before the habit start date',
     );
   }
-  if (diffDays(date, today) > 2) {
-    throw new AppError(
-      400,
-      'EDIT_WINDOW_CLOSED',
-      'Editing window is limited to today and the previous 2 days',
-    );
-  }
 
   return habit._id;
 }
