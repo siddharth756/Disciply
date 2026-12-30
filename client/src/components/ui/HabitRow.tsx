@@ -60,7 +60,7 @@ export function HabitRow({
             <button
               type="button"
               onClick={onOpenDetail}
-              className="truncate text-left text-base font-semibold text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+              className="truncate text-left text-base font-semibold capitalize text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
             >
               {name}
             </button>
