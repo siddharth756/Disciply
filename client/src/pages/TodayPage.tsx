@@ -292,7 +292,7 @@ export function TodayPage() {
             ))}
           </div>
           <div className="flex w-full items-center justify-between gap-2 sm:w-auto">
-            <span className="text-xs font-medium text-[var(--ink-muted)] sm:hidden">Date :</span>
+            <span className="text-xs font-medium text-[var(--ink-muted)] sm:hidden">Custom Date :</span>
             <input
               type="date"
               aria-label="Pick any date to edit"
