@@ -90,13 +90,6 @@ export function HabitDetailPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center">
-        <Button variant="ghost" onClick={() => navigate(-1)} className="-ml-2">
-          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-          <span>Back</span>
-        </Button>
-      </div>
-
       <header className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
@@ -109,6 +102,10 @@ export function HabitDetailPage() {
         </div>
 
         <div className="flex flex-wrap gap-2">
+          <Button variant="secondary" onClick={() => navigate(-1)}>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <span>Back</span>
+          </Button>
           <Button
             variant="secondary"
             onClick={() => {
