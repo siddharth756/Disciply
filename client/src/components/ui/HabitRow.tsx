@@ -65,7 +65,7 @@ export function HabitRow({
               {name}
             </button>
           ) : (
-            <h3 className="truncate text-base font-semibold text-[var(--ink)]">{name}</h3>
+            <h3 className="truncate text-base font-semibold capitalize text-[var(--ink)]">{name}</h3>
           )}
 
           <span
