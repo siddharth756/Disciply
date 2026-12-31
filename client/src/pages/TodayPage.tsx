@@ -111,7 +111,7 @@ export function TodayPage() {
   const [noteDialog, setNoteDialog] = useState<{
     habitId: string;
     habitName: string;
-    status: LogStatus;
+    status: LogStatus | null;
     note: string;
   } | null>(null);
 
@@ -443,7 +443,7 @@ export function TodayPage() {
                             setNoteDialog({
                               habitId: habit.id,
                               habitName: habit.name,
-                              status: currentLog?.status ?? 'done',
+                              status: currentLog?.status ?? null,
                               note: currentLog?.note ?? '',
                             })
                           }
@@ -551,7 +551,7 @@ export function TodayPage() {
                             setNoteDialog({
                               habitId: habit.id,
                               habitName: habit.name,
-                              status: currentLog?.status ?? 'followed',
+                              status: currentLog?.status ?? null,
                               note: currentLog?.note ?? '',
                             })
                           }
@@ -673,6 +673,7 @@ export function TodayPage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
+              if (!noteDialog.status) return;
               markMutation.mutate({
                 habitId: noteDialog.habitId,
                 date: selectedDate,
@@ -692,11 +693,18 @@ export function TodayPage() {
               }
               placeholder="How did it go?"
             />
+            {!noteDialog.status && (
+              <p className="text-xs text-[var(--missed)]">
+                Please mark Done/Missed (or Followed/Break) first before saving a note.
+              </p>
+            )}
             <div className="flex justify-end gap-2">
               <Button variant="secondary" onClick={() => setNoteDialog(null)}>
                 Cancel
               </Button>
-              <Button type="submit">Save note</Button>
+              <Button type="submit" disabled={!noteDialog.status}>
+                Save note
+              </Button>
             </div>
           </form>
         )}
