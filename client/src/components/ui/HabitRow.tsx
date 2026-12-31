@@ -54,9 +54,9 @@ export function HabitRow({
 
   return (
     <article
-      className={`flex flex-col gap-3.5 rounded-xl border bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] transition-colors sm:flex-row sm:items-center sm:justify-between ${rowBorder}`}
+      className={`flex flex-col gap-3 rounded-xl border bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] transition-colors ${rowBorder}`}
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0">
         <div className="flex items-start justify-between gap-2">
           {onOpenDetail ? (
             <button
@@ -85,8 +85,10 @@ export function HabitRow({
         {description && (
           <p className="mt-1 break-words text-xs text-[var(--ink-muted)]">{description}</p>
         )}
+      </div>
 
-        <div className="mt-2.5 flex flex-wrap items-center gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-end gap-1" aria-label="This week Monday to Sunday">
             {stripDays.map((d) => {
               const isSelected = Boolean(d.isCurrent);
@@ -136,16 +138,15 @@ export function HabitRow({
             </button>
           )}
         </div>
-      </div>
-
-      <div className="shrink-0">
-        <MarkToggle
-          habitName={name}
-          itemType={itemType}
-          status={status}
-          disabled={disabled}
-          onSelect={onSelectStatus}
-        />
+        <div className="shrink-0">
+          <MarkToggle
+            habitName={name}
+            itemType={itemType}
+            status={status}
+            disabled={disabled}
+            onSelect={onSelectStatus}
+          />
+        </div>
       </div>
     </article>
   );
