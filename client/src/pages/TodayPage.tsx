@@ -372,7 +372,14 @@ export function TodayPage() {
                       }}
                     />
                   </div>
-                  <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
+                  <Button
+                    type="submit"
+                    disabled={!online}
+                    loading={
+                      createHabitMutation.isPending &&
+                      createHabitMutation.variables?.type === 'habit'
+                    }
+                  >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>Add Habit</span>
                   </Button>
@@ -473,7 +480,14 @@ export function TodayPage() {
                       }}
                     />
                   </div>
-                  <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
+                  <Button
+                    type="submit"
+                    disabled={!online}
+                    loading={
+                      createHabitMutation.isPending &&
+                      createHabitMutation.variables?.type === 'rule'
+                    }
+                  >
                     <Plus className="h-4 w-4" aria-hidden="true" />
                     <span>Add Rule</span>
                   </Button>

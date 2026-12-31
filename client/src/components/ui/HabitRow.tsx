@@ -57,7 +57,7 @@ export function HabitRow({
       className={`flex flex-col gap-3.5 rounded-xl border bg-[var(--surface)] p-4 shadow-[var(--shadow-xs)] transition-colors sm:flex-row sm:items-center sm:justify-between ${rowBorder}`}
     >
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-start justify-between gap-2">
           {onOpenDetail ? (
             <button
               type="button"
