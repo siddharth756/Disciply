@@ -100,7 +100,9 @@ export function TodayPage() {
   });
 
   const [newHabitName, setNewHabitName] = useState('');
+  const [newHabitDesc, setNewHabitDesc] = useState('');
   const [newRuleName, setNewRuleName] = useState('');
+  const [newRuleDesc, setNewRuleDesc] = useState('');
   const [inputError, setInputError] = useState<string | null>(null);
   const [ruleInputError, setRuleInputError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(
@@ -114,13 +116,16 @@ export function TodayPage() {
   } | null>(null);
 
   const createHabitMutation = useMutation({
-    mutationFn: (payload: { name: string; type: 'habit' | 'rule' }) => api.habits.create(payload),
+    mutationFn: (payload: { name: string; description?: string; type: 'habit' | 'rule' }) =>
+      api.habits.create(payload),
     onSuccess: ({ habit }) => {
       queryClient.setQueryData<HabitDto[]>(queryKeys.habits, (prev = []) => [...prev, habit]);
       if (habit.type === 'rule') {
         setNewRuleName('');
+        setNewRuleDesc('');
       } else {
         setNewHabitName('');
+        setNewHabitDesc('');
       }
       setFeedback(null);
       void queryClient.invalidateQueries({ queryKey: ['stats'] });
@@ -202,7 +207,11 @@ export function TodayPage() {
       return;
     }
     setInputError(null);
-    createHabitMutation.mutate({ name: parsed.data.name, type: 'habit' });
+    createHabitMutation.mutate({
+      name: parsed.data.name,
+      description: newHabitDesc.trim(),
+      type: 'habit',
+    });
   }
 
   function handleAddRule(e: FormEvent) {
@@ -214,7 +223,11 @@ export function TodayPage() {
       return;
     }
     setRuleInputError(null);
-    createHabitMutation.mutate({ name: parsed.data.name, type: 'rule' });
+    createHabitMutation.mutate({
+      name: parsed.data.name,
+      description: newRuleDesc.trim(),
+      type: 'rule',
+    });
   }
 
   const activeHabits = useMemo(
@@ -343,25 +356,35 @@ export function TodayPage() {
                 </span>
               </div>
 
-              <form onSubmit={handleAddHabit} className="flex flex-col gap-2 sm:flex-row sm:items-start">
-                <div className="flex-1">
-                  <Input
-                    aria-label="Habit name"
-                    placeholder="Add a habit (e.g. Read 20 pages)"
-                    value={newHabitName}
-                    maxLength={60}
-                    error={inputError ?? undefined}
-                    disabled={!online || createHabitMutation.isPending}
-                    onChange={(e) => {
-                      setNewHabitName(e.target.value);
-                      if (inputError) setInputError(null);
-                    }}
-                  />
+              <form onSubmit={handleAddHabit} className="space-y-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                  <div className="flex-1">
+                    <Input
+                      aria-label="Habit name"
+                      placeholder="Add a habit (e.g. Read 20 pages)"
+                      value={newHabitName}
+                      maxLength={60}
+                      error={inputError ?? undefined}
+                      disabled={!online || createHabitMutation.isPending}
+                      onChange={(e) => {
+                        setNewHabitName(e.target.value);
+                        if (inputError) setInputError(null);
+                      }}
+                    />
+                  </div>
+                  <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>Add Habit</span>
+                  </Button>
                 </div>
-                <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Add Habit</span>
-                </Button>
+                <Input
+                  aria-label="Habit description"
+                  placeholder="Description (optional)"
+                  value={newHabitDesc}
+                  maxLength={200}
+                  disabled={!online || createHabitMutation.isPending}
+                  onChange={(e) => setNewHabitDesc(e.target.value)}
+                />
               </form>
 
               {habitsQuery.isLoading || logsQuery.isLoading ? (
@@ -394,6 +417,7 @@ export function TodayPage() {
                           key={habit.id}
                           habitId={habit.id}
                           name={habit.name}
+                          description={habit.description}
                           itemType="habit"
                           status={currentLog?.status ?? null}
                           note={currentLog?.note}
@@ -433,25 +457,35 @@ export function TodayPage() {
                 </span>
               </div>
 
-              <form onSubmit={handleAddRule} className="flex flex-col gap-2 sm:flex-row sm:items-start">
-                <div className="flex-1">
-                  <Input
-                    aria-label="Rule name"
-                    placeholder="Add a rule (e.g. No revenge trading)"
-                    value={newRuleName}
-                    maxLength={60}
-                    error={ruleInputError ?? undefined}
-                    disabled={!online || createHabitMutation.isPending}
-                    onChange={(e) => {
-                      setNewRuleName(e.target.value);
-                      if (ruleInputError) setRuleInputError(null);
-                    }}
-                  />
+              <form onSubmit={handleAddRule} className="space-y-2">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-start">
+                  <div className="flex-1">
+                    <Input
+                      aria-label="Rule name"
+                      placeholder="Add a rule (e.g. No revenge trading)"
+                      value={newRuleName}
+                      maxLength={60}
+                      error={ruleInputError ?? undefined}
+                      disabled={!online || createHabitMutation.isPending}
+                      onChange={(e) => {
+                        setNewRuleName(e.target.value);
+                        if (ruleInputError) setRuleInputError(null);
+                      }}
+                    />
+                  </div>
+                  <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>Add Rule</span>
+                  </Button>
                 </div>
-                <Button type="submit" disabled={!online} loading={createHabitMutation.isPending}>
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Add Rule</span>
-                </Button>
+                <Input
+                  aria-label="Rule description"
+                  placeholder="Description (optional)"
+                  value={newRuleDesc}
+                  maxLength={200}
+                  disabled={!online || createHabitMutation.isPending}
+                  onChange={(e) => setNewRuleDesc(e.target.value)}
+                />
               </form>
 
               {habitsQuery.isLoading || logsQuery.isLoading ? (
@@ -484,6 +518,7 @@ export function TodayPage() {
                           key={habit.id}
                           habitId={habit.id}
                           name={habit.name}
+                          description={habit.description}
                           itemType="rule"
                           status={currentLog?.status ?? null}
                           note={currentLog?.note}

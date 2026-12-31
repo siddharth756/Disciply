@@ -75,6 +75,7 @@ export type HabitType = z.infer<typeof HabitTypeSchema>;
 
 export const HabitCreateSchema = z.object({
   name: HabitNameSchema,
+  description: z.string().trim().max(200, 'Description must be 200 characters or less').optional().default(''),
   type: HabitTypeSchema.optional().default('habit'),
 });
 export type HabitCreateInput = z.infer<typeof HabitCreateSchema>;
@@ -82,11 +83,12 @@ export type HabitCreateInput = z.infer<typeof HabitCreateSchema>;
 export const HabitUpdateSchema = z
   .object({
     name: HabitNameSchema.optional(),
+    description: z.string().trim().max(200).optional(),
     order: z.number().int().min(0).max(10000).optional(),
     archived: z.boolean().optional(),
   })
   .refine(
-    (v) => v.name !== undefined || v.order !== undefined || v.archived !== undefined,
+    (v) => v.name !== undefined || v.description !== undefined || v.order !== undefined || v.archived !== undefined,
     'At least one field must be provided',
   );
 export type HabitUpdateInput = z.infer<typeof HabitUpdateSchema>;
@@ -94,6 +96,7 @@ export type HabitUpdateInput = z.infer<typeof HabitUpdateSchema>;
 export const HabitSchema = z.object({
   id: z.string(),
   name: z.string(),
+  description: z.string().optional().default(''),
   type: HabitTypeSchema,
   startDate: CalendarDateSchema,
   archivedAt: z.string().nullable(),

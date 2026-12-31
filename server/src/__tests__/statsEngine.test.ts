@@ -101,6 +101,7 @@ describe('Stats Engine (pure functions)', () => {
     const activeHabit: HabitDto = {
       id: 'h1',
       name: 'Read',
+      description: '',
       type: 'habit',
       startDate: '2026-12-01',
       archivedAt: null,
@@ -111,6 +112,7 @@ describe('Stats Engine (pure functions)', () => {
     const archivedHabit: HabitDto = {
       id: 'h2',
       name: 'Old Habit',
+      description: '',
       type: 'habit',
       startDate: '2026-12-01',
       archivedAt: '2026-12-05T00:00:00.000Z',

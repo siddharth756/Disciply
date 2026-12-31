@@ -14,6 +14,7 @@ export function toHabitDto(doc: HabitDocument): HabitDto {
   return {
     id: doc._id.toString(),
     name: doc.name,
+    description: doc.description ?? '',
     type: doc.type ?? 'habit',
     startDate: doc.startDate,
     archivedAt: doc.archivedAt ? doc.archivedAt.toISOString() : null,
@@ -46,6 +47,7 @@ export async function createHabit(
       userId,
       name: input.name.trim(),
       nameKey: input.name.trim().toLowerCase(),
+      description: input.description?.trim() ?? '',
       type: input.type ?? 'habit',
       startDate,
       order: count,

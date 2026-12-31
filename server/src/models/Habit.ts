@@ -5,6 +5,7 @@ export interface IHabit {
   userId: Types.ObjectId;
   name: string;
   nameKey: string;
+  description: string;
   type: 'habit' | 'rule';
   startDate: string;
   archivedAt: Date | null;
@@ -34,6 +35,12 @@ const habitSchema = new Schema<IHabit>(
       required: true,
       trim: true,
       lowercase: true,
+    },
+    description: {
+      type: String,
+      default: '',
+      trim: true,
+      maxlength: 200,
     },
     type: {
       type: String,
