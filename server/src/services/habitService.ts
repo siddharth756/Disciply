@@ -79,6 +79,9 @@ export async function updateHabit(
     habit.name = input.name.trim();
     habit.nameKey = input.name.trim().toLowerCase();
   }
+  if (input.description !== undefined) {
+    habit.description = input.description.trim();
+  }
   if (input.order !== undefined) {
     habit.order = input.order;
   }

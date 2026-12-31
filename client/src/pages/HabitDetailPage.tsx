@@ -20,12 +20,13 @@ export function HabitDetailPage() {
   });
 
   const [newName, setNewName] = useState('');
+  const [newDesc, setNewDesc] = useState('');
   const [renameOpen, setRenameOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const updateMutation = useMutation({
-    mutationFn: (payload: { name?: string; archived?: boolean }) =>
+    mutationFn: (payload: { name?: string; description?: string; archived?: boolean }) =>
       api.habits.update(id ?? '', payload),
     onSuccess: () => {
       setRenameOpen(false);
@@ -85,7 +86,7 @@ export function HabitDetailPage() {
       setErrorMsg(parsed.error.issues[0]?.message ?? 'Invalid habit name');
       return;
     }
-    updateMutation.mutate({ name: parsed.data });
+    updateMutation.mutate({ name: parsed.data, description: newDesc.trim() });
   }
 
   return (
@@ -110,6 +111,7 @@ export function HabitDetailPage() {
             variant="secondary"
             onClick={() => {
               setNewName(data.habit.name);
+              setNewDesc(data.habit.description ?? '');
               setRenameOpen(true);
             }}
           >
@@ -249,14 +251,21 @@ export function HabitDetailPage() {
         )}
       </section>
 
-      <Dialog open={renameOpen} title="Rename Habit" onClose={() => setRenameOpen(false)}>
+      <Dialog open={renameOpen} title="Edit" onClose={() => setRenameOpen(false)}>
         <form onSubmit={handleRenameSubmit} className="space-y-4">
           <Input
-            label="Habit name"
+            label="Name"
             maxLength={60}
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             required
+          />
+          <Input
+            label="Description (optional)"
+            maxLength={200}
+            value={newDesc}
+            onChange={(e) => setNewDesc(e.target.value)}
+            placeholder="Optional description"
           />
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setRenameOpen(false)}>

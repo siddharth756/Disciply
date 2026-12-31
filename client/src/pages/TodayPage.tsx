@@ -408,7 +408,7 @@ export function TodayPage() {
                 <div className="space-y-3">
                   {visibleHabits
                     .filter((h) => h.type !== 'rule')
-                    .map((habit) => {
+                    .map((habit, idx) => {
                       const currentLog = logLookup.get(`${habit.id}:${selectedDate}`);
                       const stripDays = Array.from({ length: 7 }, (_, i) => {
                         const d = addDays(weekStart, i);
@@ -423,6 +423,7 @@ export function TodayPage() {
                         <HabitRow
                           key={habit.id}
                           habitId={habit.id}
+                          serialNumber={idx + 1}
                           name={habit.name}
                           description={habit.description}
                           itemType="habit"
@@ -516,7 +517,7 @@ export function TodayPage() {
                 <div className="space-y-3">
                   {visibleHabits
                     .filter((h) => h.type === 'rule')
-                    .map((habit) => {
+                    .map((habit, idx) => {
                       const currentLog = logLookup.get(`${habit.id}:${selectedDate}`);
                       const stripDays = Array.from({ length: 7 }, (_, i) => {
                         const d = addDays(weekStart, i);
@@ -531,6 +532,7 @@ export function TodayPage() {
                         <HabitRow
                           key={habit.id}
                           habitId={habit.id}
+                          serialNumber={idx + 1}
                           name={habit.name}
                           description={habit.description}
                           itemType="rule"

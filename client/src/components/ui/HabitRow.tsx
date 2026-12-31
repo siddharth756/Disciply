@@ -12,6 +12,7 @@ export interface StripDay {
 export interface HabitRowProps {
   habitId: string;
   name: string;
+  serialNumber?: number;
   description?: string;
   itemType?: HabitType;
   status: LogStatus | null;
@@ -34,6 +35,7 @@ function getShortWeekday(dateStr: string): string {
 
 export function HabitRow({
   name,
+  serialNumber,
   description,
   itemType = 'habit',
   status,
@@ -64,10 +66,14 @@ export function HabitRow({
               onClick={onOpenDetail}
               className="min-w-0 flex-1 break-words text-left text-base font-semibold capitalize text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
             >
+              {serialNumber !== undefined ? `${serialNumber}. ` : ''}
               {name}
             </button>
           ) : (
-            <h3 className="min-w-0 flex-1 break-words text-base font-semibold capitalize text-[var(--ink)]">{name}</h3>
+            <h3 className="min-w-0 flex-1 break-words text-base font-semibold capitalize text-[var(--ink)]">
+              {serialNumber !== undefined ? `${serialNumber}. ` : ''}
+              {name}
+            </h3>
           )}
 
           <span
