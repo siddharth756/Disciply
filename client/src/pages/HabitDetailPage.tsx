@@ -100,6 +100,9 @@ export function HabitDetailPage() {
           <h1 className="font-display mt-1 text-2xl font-bold text-[var(--ink)] sm:text-3xl">
             {data.habit.name}
           </h1>
+          {data.habit.description && (
+            <p className="mt-1.5 text-sm text-[var(--ink-muted)]">{data.habit.description}</p>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
