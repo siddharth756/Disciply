@@ -92,7 +92,7 @@ export function HabitDetailPage() {
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-4 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)] sm:flex-row sm:items-center sm:justify-between">
-        <div>
+        <div className="min-w-0 flex-1">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
             Started {formatDisplayDate(data.habit.startDate)}
             {data.habit.archivedAt ? ' · Archived' : ''}
@@ -105,7 +105,7 @@ export function HabitDetailPage() {
           )}
         </div>
 
-        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <div className="grid shrink-0 grid-cols-2 gap-2 sm:flex sm:flex-nowrap">
           <Button variant="secondary" onClick={() => navigate(-1)}>
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             <span>Back</span>
