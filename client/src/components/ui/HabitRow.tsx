@@ -62,12 +62,12 @@ export function HabitRow({
             <button
               type="button"
               onClick={onOpenDetail}
-              className="break-words text-left text-base font-semibold capitalize text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
+              className="min-w-0 flex-1 break-words text-left text-base font-semibold capitalize text-[var(--ink)] transition-colors hover:text-[var(--accent)]"
             >
               {name}
             </button>
           ) : (
-            <h3 className="break-words text-base font-semibold capitalize text-[var(--ink)]">{name}</h3>
+            <h3 className="min-w-0 flex-1 break-words text-base font-semibold capitalize text-[var(--ink)]">{name}</h3>
           )}
 
           <span
