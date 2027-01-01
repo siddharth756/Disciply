@@ -258,8 +258,8 @@ export function VisionPage() {
               >
                 <div className="space-y-2">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Target className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                    <div className="flex min-w-0 items-start gap-2">
+                      <Target className="mt-1 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                       <h3 className="font-display text-lg font-bold capitalize text-[var(--ink)] break-words">
                         {goal.title}
                       </h3>
