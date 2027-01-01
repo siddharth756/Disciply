@@ -4,6 +4,7 @@ import { formatDisplayDate } from '../../lib/formatDate.js';
 
 export interface HeatmapProps {
   days: HeatmapDay[];
+  today?: string;
 }
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -29,7 +30,7 @@ function getWeekdayUtc(dateStr: string): number {
   return new Date(Date.UTC(parts[0] ?? 0, (parts[1] ?? 1) - 1, parts[2] ?? 1)).getUTCDay();
 }
 
-export function Heatmap({ days }: HeatmapProps) {
+export function Heatmap({ days, today }: HeatmapProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [selected, setSelected] = useState<HeatmapDay | null>(() =>
     days.length > 0 ? (days[days.length - 1] ?? null) : null,
@@ -46,9 +47,10 @@ export function Heatmap({ days }: HeatmapProps) {
 
   useEffect(() => {
     if (days.length > 0) {
-      setSelected(days[days.length - 1] ?? null);
+      const todayCell = today ? days.find((d) => d.date === today) : undefined;
+      setSelected(todayCell ?? days[days.length - 1] ?? null);
     }
-  }, [days]);
+  }, [days, today]);
 
   const columns: Array<Array<HeatmapDay | null>> = [];
   if (days.length > 0) {

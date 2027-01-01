@@ -146,7 +146,7 @@ export function ProofPage({ type = 'habit' }: { type?: 'habit' | 'rule' }) {
       </section>
 
       {/* Hero 365-Day Heatmap (Full Width) */}
-      <Heatmap days={data.heatmap} />
+      <Heatmap days={data.heatmap} today={data.today} />
 
       {/* Bottom 12-Column Split: Weekly Trend + Habit Breakdown */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
