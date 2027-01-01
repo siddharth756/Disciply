@@ -255,8 +255,10 @@ export function computeOverviewStats(
       : null;
 
   // 365-day heatmap ending today
-  const heatmapStart = addDays(today, -364);
-  const heatmapDates = listDateRange(heatmapStart, today);
+  const currentYear = today.slice(0, 4);
+  const heatmapStart = `${currentYear}-01-01`;
+  const heatmapEnd = `${currentYear}-12-31`;
+  const heatmapDates = listDateRange(heatmapStart, heatmapEnd);
   const heatmap = heatmapDates.map((d) => dayIntensity(d, activeHabits, logMaps));
 
   // Overall streak: consecutive days where at least 1 active habit was active and all active habits were done
