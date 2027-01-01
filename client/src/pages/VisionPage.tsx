@@ -14,10 +14,9 @@ export function VisionPage() {
   const navigate = useNavigate();
   const online = useOnlineStatus();
 
-  const todayStr = new Date().toISOString().slice(0, 10);
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [targetDate, setTargetDate] = useState(todayStr);
+  const [targetDate, setTargetDate] = useState('');
   const [titleError, setTitleError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(
     null,
@@ -48,7 +47,7 @@ export function VisionPage() {
       queryClient.setQueryData<GoalDto[]>(queryKeys.goals, (prev = []) => [...prev, goal]);
       setTitle('');
       setDescription('');
-      setTargetDate(todayStr);
+      setTargetDate('');
       setFeedback(null);
     },
     onError: (err) => {
