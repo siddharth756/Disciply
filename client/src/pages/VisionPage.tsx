@@ -145,7 +145,7 @@ export function VisionPage() {
         <h2 className="font-display mb-3 text-base font-semibold text-[var(--ink)]">
           {editingGoalId ? 'Edit Vision Goal' : 'Add Vision Goal'}
         </h2>
-        <form onSubmit={handleCreate} className="space-y-3">
+        <form onSubmit={handleCreate} className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
             <div className="flex-1">
               <Input
@@ -161,7 +161,7 @@ export function VisionPage() {
                 }}
               />
             </div>
-            <div>
+            <div className="hidden sm:block">
               <input
                 type="date"
                 aria-label="Target date (optional)"
@@ -182,11 +182,22 @@ export function VisionPage() {
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
+            <div className="flex items-center gap-2 sm:hidden">
+              <span className="text-xs font-medium text-[var(--ink-muted)]">Target Date :</span>
+              <input
+                type="date"
+                aria-label="Target date (optional)"
+                value={targetDate}
+                onChange={(e) => setTargetDate(e.target.value)}
+                className="min-h-[42px] w-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+              />
+            </div>
             <div className="flex gap-2">
               {editingGoalId && (
                 <Button
                   type="button"
                   variant="secondary"
+                  className="flex-1 sm:flex-initial"
                   onClick={() => {
                     setEditingGoalId(null);
                     setTitle('');
@@ -200,6 +211,7 @@ export function VisionPage() {
               )}
               <Button
                 type="submit"
+                className="w-full flex-1 sm:w-auto sm:flex-initial"
                 disabled={!online}
                 loading={createMutation.isPending || updateMutation.isPending}
               >
