@@ -243,7 +243,7 @@ export function VisionPage() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {goals.map((goal) => {
+          {goals.map((goal, idx) => {
             const linkedHabits = activeHabits.filter((h) => h.goalId === goal.id);
             const isAchieved = goal.status === 'achieved';
 
@@ -261,7 +261,7 @@ export function VisionPage() {
                     <div className="flex min-w-0 items-start gap-2">
                       <Target className="mt-0.5 h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
                       <h3 className="font-display text-lg font-bold leading-tight capitalize text-[var(--ink)] break-words">
-                        {goal.title}
+                        {idx + 1}. {goal.title}
                       </h3>
                     </div>
                     <span
