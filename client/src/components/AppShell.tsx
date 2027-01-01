@@ -1,4 +1,4 @@
-import { BarChart3, Calendar, CheckSquare, Settings, WifiOff } from 'lucide-react';
+import { BarChart3, Calendar, CheckSquare, Settings, Target, WifiOff } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { getTodayInTimezone } from '@proof/shared';
@@ -10,8 +10,8 @@ import { ThemeToggle } from './ui/ThemeToggle.js';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Today', icon: CheckSquare, end: true },
-  { to: '/proof', label: 'Habits Proof', icon: BarChart3, end: false },
-  { to: '/rules-proof', label: 'Rules Proof', icon: BarChart3, end: false },
+  { to: '/vision', label: 'Vision & Goals', icon: Target, end: false },
+  { to: '/proof', label: 'Proof', icon: BarChart3, end: false },
   { to: '/settings', label: 'Settings', icon: Settings, end: false },
 ] as const;
 

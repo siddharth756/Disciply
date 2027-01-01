@@ -63,6 +63,36 @@ export const UserPublicSchema = z.object({
 });
 export type UserPublic = z.infer<typeof UserPublicSchema>;
 
+// Vision Goals
+export const GoalStatusSchema = z.enum(['active', 'achieved']);
+export type GoalStatus = z.infer<typeof GoalStatusSchema>;
+
+export const GoalCreateSchema = z.object({
+  title: z.string().trim().min(1, 'Goal title is required').max(80, 'Goal title must be 80 characters or less'),
+  description: z.string().trim().max(300, 'Description must be 300 characters or less').optional().default(''),
+  targetDate: z.string().optional().default(''),
+});
+export type GoalCreateInput = z.infer<typeof GoalCreateSchema>;
+
+export const GoalUpdateSchema = z.object({
+  title: z.string().trim().min(1).max(80).optional(),
+  description: z.string().trim().max(300).optional(),
+  targetDate: z.string().optional(),
+  status: GoalStatusSchema.optional(),
+});
+export type GoalUpdateInput = z.infer<typeof GoalUpdateSchema>;
+
+export const GoalSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  description: z.string(),
+  targetDate: z.string(),
+  status: GoalStatusSchema,
+  createdAt: z.string(),
+  updatedAt: z.string(),
+});
+export type GoalDto = z.infer<typeof GoalSchema>;
+
 // Habits
 export const HabitNameSchema = z
   .string()
@@ -77,6 +107,7 @@ export const HabitCreateSchema = z.object({
   name: HabitNameSchema,
   description: z.string().trim().max(200, 'Description must be 200 characters or less').optional().default(''),
   type: HabitTypeSchema.optional().default('habit'),
+  goalId: z.string().nullable().optional().default(null),
 });
 export type HabitCreateInput = z.infer<typeof HabitCreateSchema>;
 
@@ -84,11 +115,17 @@ export const HabitUpdateSchema = z
   .object({
     name: HabitNameSchema.optional(),
     description: z.string().trim().max(200).optional(),
+    goalId: z.string().nullable().optional(),
     order: z.number().int().min(0).max(10000).optional(),
     archived: z.boolean().optional(),
   })
   .refine(
-    (v) => v.name !== undefined || v.description !== undefined || v.order !== undefined || v.archived !== undefined,
+    (v) =>
+      v.name !== undefined ||
+      v.description !== undefined ||
+      v.goalId !== undefined ||
+      v.order !== undefined ||
+      v.archived !== undefined,
     'At least one field must be provided',
   );
 export type HabitUpdateInput = z.infer<typeof HabitUpdateSchema>;
@@ -98,6 +135,7 @@ export const HabitSchema = z.object({
   name: z.string(),
   description: z.string().optional().default(''),
   type: HabitTypeSchema,
+  goalId: z.string().nullable().optional().default(null),
   startDate: CalendarDateSchema,
   archivedAt: z.string().nullable(),
   order: z.number().int(),

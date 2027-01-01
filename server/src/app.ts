@@ -8,6 +8,7 @@ import { originCheckMiddleware } from './middleware/originCheck.js';
 import { requestIdMiddleware } from './middleware/requestId.js';
 import { authRouter } from './routes/authRoutes.js';
 import { habitRouter } from './routes/habitRoutes.js';
+import { goalRouter } from './routes/goalRoutes.js';
 import { habitLogRouter, logRouter } from './routes/logRoutes.js';
 import { statsRouter } from './routes/statsRoutes.js';
 import { AppError } from './utils/errors.js';
@@ -32,6 +33,7 @@ export function createApp(): express.Express {
 
   app.use('/api/auth', authRouter);
   app.use('/api/habits', habitRouter);
+  app.use('/api/goals', goalRouter);
   app.use('/api/habits', habitLogRouter);
   app.use('/api/logs', logRouter);
   app.use('/api/stats', statsRouter);

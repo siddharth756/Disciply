@@ -16,6 +16,7 @@ export function toHabitDto(doc: HabitDocument): HabitDto {
     name: doc.name,
     description: doc.description ?? '',
     type: doc.type ?? 'habit',
+    goalId: doc.goalId ? doc.goalId.toString() : null,
     startDate: doc.startDate,
     archivedAt: doc.archivedAt ? doc.archivedAt.toISOString() : null,
     order: doc.order,
@@ -49,6 +50,10 @@ export async function createHabit(
       nameKey: input.name.trim().toLowerCase(),
       description: input.description?.trim() ?? '',
       type: input.type ?? 'habit',
+      goalId:
+        input.goalId && mongoose.Types.ObjectId.isValid(input.goalId)
+          ? new mongoose.Types.ObjectId(input.goalId)
+          : null,
       startDate,
       order: count,
     });
@@ -81,6 +86,12 @@ export async function updateHabit(
   }
   if (input.description !== undefined) {
     habit.description = input.description.trim();
+  }
+  if (input.goalId !== undefined) {
+    habit.goalId =
+      input.goalId && mongoose.Types.ObjectId.isValid(input.goalId)
+        ? new mongoose.Types.ObjectId(input.goalId)
+        : null;
   }
   if (input.order !== undefined) {
     habit.order = input.order;

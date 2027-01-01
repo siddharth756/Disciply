@@ -7,6 +7,7 @@ export interface IHabit {
   nameKey: string;
   description: string;
   type: 'habit' | 'rule';
+  goalId: Types.ObjectId | null;
   startDate: string;
   archivedAt: Date | null;
   order: number;
@@ -47,6 +48,11 @@ const habitSchema = new Schema<IHabit>(
       enum: ['habit', 'rule'],
       default: 'habit',
       required: true,
+    },
+    goalId: {
+      type: Schema.Types.ObjectId,
+      ref: 'Goal',
+      default: null,
     },
     startDate: {
       type: String,

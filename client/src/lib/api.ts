@@ -1,6 +1,9 @@
 import {
   ApiErrorSchema,
   type DeleteAccountInput,
+  type GoalCreateInput,
+  type GoalDto,
+  type GoalUpdateInput,
   type HabitCreateInput,
   type HabitDetailStats,
   type HabitDto,
@@ -114,6 +117,23 @@ export const api = {
       }),
     remove: (id: string) =>
       requestJson<{ ok: boolean }>(`/api/habits/${id}?confirm=true`, {
+        method: 'DELETE',
+      }),
+  },
+  goals: {
+    list: () => requestJson<{ goals: GoalDto[] }>('/api/goals'),
+    create: (body: GoalCreateInput) =>
+      requestJson<{ goal: GoalDto }>('/api/goals', {
+        method: 'POST',
+        body: JSON.stringify(body),
+      }),
+    update: (id: string, body: GoalUpdateInput) =>
+      requestJson<{ goal: GoalDto }>(`/api/goals/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(body),
+      }),
+    remove: (id: string) =>
+      requestJson<void>(`/api/goals/${id}`, {
         method: 'DELETE',
       }),
   },

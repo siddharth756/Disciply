@@ -11,6 +11,7 @@ import { LoginPage } from './pages/LoginPage.js';
 import { TodayPage } from './pages/TodayPage.js';
 
 const ProofPage = lazy(() => import('./pages/ProofPage.js').then((m) => ({ default: m.ProofPage })));
+const VisionPage = lazy(() => import('./pages/VisionPage.js').then((m) => ({ default: m.VisionPage })));
 const HabitDetailPage = lazy(() =>
   import('./pages/HabitDetailPage.js').then((m) => ({ default: m.HabitDetailPage })),
 );
@@ -93,8 +94,8 @@ function AppRoutes() {
           }
         >
           <Route path="/" element={<TodayPage />} />
+          <Route path="/vision" element={<VisionPage />} />
           <Route path="/proof" element={<ProofPage key="habit" type="habit" />} />
-          <Route path="/rules-proof" element={<ProofPage key="rule" type="rule" />} />
           <Route path="/habits/:id" element={<HabitDetailPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
