@@ -412,7 +412,7 @@ export function TodayPage() {
                     }}
                   />
                 </div>
-                <div className="flex gap-2">
+                <div className="hidden gap-2 sm:flex">
                   {editingHabitId && (
                     <Button
                       type="button"
@@ -461,6 +461,33 @@ export function TodayPage() {
                     </option>
                   ))}
                 </select>
+              </div>
+              <div className="flex gap-2 sm:hidden">
+                {editingHabitId && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    className="flex-1"
+                    onClick={() => {
+                      setEditingHabitId(null);
+                      setNewHabitName('');
+                      setNewHabitDesc('');
+                      setSelectedGoalId('');
+                      setInputError(null);
+                    }}
+                  >
+                    Cancel
+                  </Button>
+                )}
+                <Button
+                  type="submit"
+                  className="w-full flex-1"
+                  disabled={!online}
+                  loading={createHabitMutation.isPending || updateHabitMutation.isPending}
+                >
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  <span>{editingHabitId ? 'Update Habit' : 'Add Habit'}</span>
+                </Button>
               </div>
             </form>
 
