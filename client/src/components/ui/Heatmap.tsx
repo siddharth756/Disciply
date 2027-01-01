@@ -40,10 +40,15 @@ export function Heatmap({ days, today }: HeatmapProps) {
     const el = scrollRef.current;
     if (!el) return;
     const raf = window.requestAnimationFrame(() => {
-      el.scrollLeft = el.scrollWidth;
+      const todayEl = today ? el.querySelector<HTMLElement>(`[data-date="${today}"]`) : null;
+      if (todayEl) {
+        el.scrollLeft = Math.max(0, todayEl.offsetLeft - el.clientWidth / 2);
+      } else {
+        el.scrollLeft = 0;
+      }
     });
     return () => window.cancelAnimationFrame(raf);
-  }, [days.length]);
+  }, [days.length, today]);
 
   useEffect(() => {
     if (days.length > 0) {
@@ -149,6 +154,7 @@ export function Heatmap({ days, today }: HeatmapProps) {
                     cell ? (
                       <button
                         key={cell.date}
+                        data-date={cell.date}
                         type="button"
                         onClick={() => setSelected(cell)}
                         aria-label={`${formatDisplayDate(cell.date)}: ${cell.doneCount} of ${cell.activeCount} habits done`}
