@@ -22,12 +22,7 @@ export function VisionPage() {
     null,
   );
 
-  const [editGoal, setEditGoal] = useState<{
-    id: string;
-    title: string;
-    description: string;
-    targetDate: string;
-  } | null>(null);
+  const [editingGoalId, setEditingGoalId] = useState<string | null>(null);
   const [deleteGoalTarget, setDeleteGoalTarget] = useState<GoalDto | null>(null);
 
   const goalsQuery = useQuery({
@@ -70,7 +65,10 @@ export function VisionPage() {
       queryClient.setQueryData<GoalDto[]>(queryKeys.goals, (prev = []) =>
         prev.map((g) => (g.id === goal.id ? goal : g)),
       );
-      setEditGoal(null);
+      setEditingGoalId(null);
+      setTitle('');
+      setDescription('');
+      setTargetDate('');
     },
     onError: (err) => {
       setFeedback({
@@ -108,11 +106,22 @@ export function VisionPage() {
       return;
     }
     setTitleError(null);
-    createMutation.mutate({
-      title: parsed.data.title,
-      description: parsed.data.description ?? '',
-      targetDate: parsed.data.targetDate ?? '',
-    });
+    if (editingGoalId) {
+      updateMutation.mutate({
+        id: editingGoalId,
+        payload: {
+          title: parsed.data.title,
+          description: parsed.data.description ?? '',
+          targetDate: parsed.data.targetDate ?? '',
+        },
+      });
+    } else {
+      createMutation.mutate({
+        title: parsed.data.title,
+        description: parsed.data.description ?? '',
+        targetDate: parsed.data.targetDate ?? '',
+      });
+    }
   }
 
   const goals = goalsQuery.data ?? [];
@@ -134,7 +143,7 @@ export function VisionPage() {
 
       <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 shadow-[var(--shadow-xs)]">
         <h2 className="font-display mb-3 text-base font-semibold text-[var(--ink)]">
-          Add Vision Goal
+          {editingGoalId ? 'Edit Vision Goal' : 'Add Vision Goal'}
         </h2>
         <form onSubmit={handleCreate} className="space-y-3">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -173,10 +182,31 @@ export function VisionPage() {
                 onChange={(e) => setDescription(e.target.value)}
               />
             </div>
-            <Button type="submit" disabled={!online} loading={createMutation.isPending}>
-              <Plus className="h-4 w-4" aria-hidden="true" />
-              <span>Add Goal</span>
-            </Button>
+            <div className="flex gap-2">
+              {editingGoalId && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setEditingGoalId(null);
+                    setTitle('');
+                    setDescription('');
+                    setTargetDate('');
+                    setTitleError(null);
+                  }}
+                >
+                  Cancel
+                </Button>
+              )}
+              <Button
+                type="submit"
+                disabled={!online}
+                loading={createMutation.isPending || updateMutation.isPending}
+              >
+                <Plus className="h-4 w-4" aria-hidden="true" />
+                <span>{editingGoalId ? 'Update Goal' : 'Add Goal'}</span>
+              </Button>
+            </div>
           </div>
         </form>
       </section>
@@ -283,14 +313,14 @@ export function VisionPage() {
                   </Button>
                   <Button
                     variant="secondary"
-                    onClick={() =>
-                      setEditGoal({
-                        id: goal.id,
-                        title: goal.title,
-                        description: goal.description,
-                        targetDate: goal.targetDate,
-                      })
-                    }
+                    onClick={() => {
+                      setEditingGoalId(goal.id);
+                      setTitle(goal.title);
+                      setDescription(goal.description);
+                      setTargetDate(goal.targetDate);
+                      setTitleError(null);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
                   >
                     <Pencil className="h-4 w-4" aria-hidden="true" />
                     <span>Edit</span>
@@ -305,69 +335,6 @@ export function VisionPage() {
           })}
         </div>
       )}
-
-      <Dialog
-        open={editGoal !== null}
-        title="Edit Vision Goal"
-        onClose={() => setEditGoal(null)}
-      >
-        {editGoal && (
-          <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!editGoal.title.trim()) return;
-              updateMutation.mutate({
-                id: editGoal.id,
-                payload: {
-                  title: editGoal.title.trim(),
-                  description: editGoal.description.trim(),
-                  targetDate: editGoal.targetDate.trim(),
-                },
-              });
-            }}
-            className="space-y-4"
-          >
-            <Input
-              label="Goal title"
-              maxLength={80}
-              value={editGoal.title}
-              onChange={(e) =>
-                setEditGoal((prev) => (prev ? { ...prev, title: e.target.value } : null))
-              }
-              required
-            />
-            <Input
-              label="Description (optional)"
-              maxLength={300}
-              value={editGoal.description}
-              onChange={(e) =>
-                setEditGoal((prev) => (prev ? { ...prev, description: e.target.value } : null))
-              }
-            />
-            <div>
-              <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                Target Date (optional)
-              </label>
-              <input
-                type="date"
-                value={editGoal.targetDate}
-                onChange={(e) =>
-                  setEditGoal((prev) => (prev ? { ...prev, targetDate: e.target.value } : null))
-                }
-                className="min-h-[42px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
-              />
-            </div>
-            <div className="flex justify-end gap-2">
-              <Button variant="secondary" onClick={() => setEditGoal(null)}>
-                Cancel
-              </Button>
-              <Button type="submit" loading={updateMutation.isPending}>
-                Save
-              </Button>
-            </div>
-          </form>
-        )}
-      </Dialog>
 
       <Dialog
         open={deleteGoalTarget !== null}
