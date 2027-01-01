@@ -183,13 +183,13 @@ export function VisionPage() {
               />
             </div>
             <div className="flex items-center gap-2 sm:hidden">
-              <span className="text-xs font-medium text-[var(--ink-muted)]">Target Date :</span>
+              <span className="shrink-0 text-xs font-medium text-[var(--ink-muted)]">Target Date :</span>
               <input
                 type="date"
                 aria-label="Target date (optional)"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="min-h-[42px] w-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+                className="min-h-[42px] min-w-[160px] flex-1 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
               />
             </div>
             <div className="flex gap-2">
