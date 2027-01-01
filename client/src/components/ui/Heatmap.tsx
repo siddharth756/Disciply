@@ -158,12 +158,18 @@ export function Heatmap({ days, today }: HeatmapProps) {
                         type="button"
                         onClick={() => setSelected(cell)}
                         aria-label={`${formatDisplayDate(cell.date)}: ${cell.doneCount} of ${cell.activeCount} habits done`}
-                        className={`h-3.5 w-3.5 rounded-[3px] transition-transform hover:scale-110 lg:aspect-square lg:h-auto lg:w-full ${getIntensityClasses(cell)} ${
+                        className={`flex h-4 w-4 items-center justify-center rounded-[3px] text-[8px] font-medium transition-transform hover:scale-110 lg:aspect-square lg:h-auto lg:w-full ${getIntensityClasses(cell)} ${
+                          cell.intensity !== null && cell.intensity > 0.3
+                            ? 'text-white'
+                            : 'text-[var(--ink-muted)]'
+                        } ${
                           selected?.date === cell.date
                             ? 'ring-2 ring-[var(--accent)] ring-offset-1 ring-offset-[var(--surface)]'
                             : ''
                         }`}
-                      />
+                      >
+                        {Number(cell.date.split('-')[2])}
+                      </button>
                     ) : (
                       <span
                         key={`empty-${colIdx}-${rowIdx}`}
