@@ -152,7 +152,7 @@ export function VisionPage() {
                 aria-label="Goal title"
                 placeholder="Goal title (e.g. Increase Weight & Gym Body)"
                 value={title}
-                maxLength={80}
+                maxLength={300}
                 error={titleError ?? undefined}
                 disabled={!online || createMutation.isPending}
                 onChange={(e) => {

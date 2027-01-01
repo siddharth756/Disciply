@@ -68,14 +68,14 @@ export const GoalStatusSchema = z.enum(['active', 'achieved']);
 export type GoalStatus = z.infer<typeof GoalStatusSchema>;
 
 export const GoalCreateSchema = z.object({
-  title: z.string().trim().min(1, 'Goal title is required').max(80, 'Goal title must be 80 characters or less'),
+  title: z.string().trim().min(1, 'Goal title is required').max(300, 'Goal title must be 300 characters or less'),
   description: z.string().trim().max(300, 'Description must be 300 characters or less').optional().default(''),
   targetDate: z.string().optional().default(''),
 });
 export type GoalCreateInput = z.infer<typeof GoalCreateSchema>;
 
 export const GoalUpdateSchema = z.object({
-  title: z.string().trim().min(1).max(80).optional(),
+  title: z.string().trim().min(1).max(300).optional(),
   description: z.string().trim().max(300).optional(),
   targetDate: z.string().optional(),
   status: GoalStatusSchema.optional(),

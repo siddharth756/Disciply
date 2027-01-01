@@ -25,7 +25,7 @@ const goalSchema = new Schema<IGoal>(
       required: true,
       trim: true,
       minlength: 1,
-      maxlength: 80,
+      maxlength: 300,
     },
     description: {
       type: String,
