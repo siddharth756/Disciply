@@ -11,7 +11,7 @@ import { ThemeToggle } from './ui/ThemeToggle.js';
 const NAV_ITEMS = [
   { to: '/', label: 'Today', icon: CheckSquare, end: true },
   { to: '/vision', label: 'Vision & Goals', icon: Target, end: false },
-  { to: '/proof', label: 'Proof', icon: BarChart3, end: false },
+  { to: '/proof', label: 'Habits Proof', icon: BarChart3, end: false },
   { to: '/settings', label: 'Settings', icon: Settings, end: false },
 ] as const;
 
