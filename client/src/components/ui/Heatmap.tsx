@@ -121,9 +121,11 @@ export function Heatmap({ days }: HeatmapProps) {
             <div className="flex h-4 gap-1 text-[10px] font-medium text-[var(--ink-muted)]">
               {columns.map((col, idx) => {
                 const firstDay = col.find((c) => c !== null);
+                const prevFirstDay = idx > 0 ? columns[idx - 1]?.find((c) => c !== null) : null;
                 const dayOfMonth = firstDay ? Number(firstDay.date.split('-')[2]) : 0;
                 const monthIndex = firstDay ? Number(firstDay.date.split('-')[1]) - 1 : -1;
-                const showLabel = firstDay && dayOfMonth <= 7;
+                const prevMonthIndex = prevFirstDay ? Number(prevFirstDay.date.split('-')[1]) - 1 : -1;
+                const showLabel = firstDay && dayOfMonth <= 7 && monthIndex !== prevMonthIndex;
                 return (
                   <div
                     key={idx}

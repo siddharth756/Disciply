@@ -26,7 +26,7 @@ export function toHabitDto(doc: HabitDocument): HabitDto {
 }
 
 export async function listHabits(userId: string): Promise<HabitDto[]> {
-  const docs = await HabitModel.find({ userId }).sort({ order: 1, createdAt: 1 });
+  const docs = await HabitModel.find({ userId, type: { $ne: 'rule' } }).sort({ order: 1, createdAt: 1 });
   return docs.map(toHabitDto);
 }
 

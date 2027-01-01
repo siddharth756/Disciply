@@ -223,7 +223,7 @@ export function TodayPage() {
   );
 
   const visibleHabits = useMemo(
-    () => activeHabits.filter((h) => h.startDate <= selectedDate),
+    () => activeHabits.filter((h) => h.type !== 'rule' && h.startDate <= selectedDate),
     [activeHabits, selectedDate],
   );
 
