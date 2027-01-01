@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
 import { GoalCreateSchema, type GoalDto, type HabitDto } from '@proof/shared';
 import { api, ApiRequestError } from '../lib/api.js';
+import { formatDisplayDate } from '../lib/formatDate.js';
 import { queryKeys } from '../lib/queryKeys.js';
 import { useOnlineStatus } from '../lib/useOnlineStatus.js';
 import { Button, Dialog, EmptyState, Input, Skeleton, Toast } from '../components/ui/index.js';
@@ -239,7 +240,7 @@ export function VisionPage() {
 
                   {goal.targetDate && (
                     <p className="text-xs font-medium text-[var(--ink-muted)]">
-                      Target: {goal.targetDate}
+                      Target: {formatDisplayDate(goal.targetDate)}
                     </p>
                   )}
 
