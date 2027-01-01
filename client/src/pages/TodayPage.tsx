@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { ArrowRight, CalendarDays, Flame, Plus } from 'lucide-react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import {
   addDays,
   getTodayInTimezone,
@@ -35,6 +35,7 @@ function getMondayOfWeek(dateStr: string): string {
 export function TodayPage() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
   const online = useOnlineStatus();
 
   const meQuery = useQuery({
@@ -102,6 +103,7 @@ export function TodayPage() {
   const [newHabitName, setNewHabitName] = useState('');
   const [newHabitDesc, setNewHabitDesc] = useState('');
   const [selectedGoalId, setSelectedGoalId] = useState<string>('');
+  const [editingHabitId, setEditingHabitId] = useState<string | null>(null);
   const [inputError, setInputError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ tone: 'error' | 'success'; message: string } | null>(
     null,
@@ -195,6 +197,33 @@ export function TodayPage() {
     },
   });
 
+  const updateHabitMutation = useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string;
+      payload: { name?: string; description?: string; goalId?: string | null };
+    }) => api.habits.update(id, payload),
+    onSuccess: ({ habit }) => {
+      queryClient.setQueryData<HabitDto[]>(queryKeys.habits, (prev = []) =>
+        prev.map((h) => (h.id === habit.id ? habit : h)),
+      );
+      setEditingHabitId(null);
+      setNewHabitName('');
+      setNewHabitDesc('');
+      setSelectedGoalId('');
+      setFeedback(null);
+      void queryClient.invalidateQueries({ queryKey: ['stats'] });
+    },
+    onError: (err) => {
+      setFeedback({
+        tone: 'error',
+        message: err instanceof ApiRequestError ? err.message : 'Failed to update habit',
+      });
+    },
+  });
+
   const goalsQuery = useQuery({
     queryKey: queryKeys.goals,
     queryFn: async () => (await api.goals.list()).goals,
@@ -209,13 +238,39 @@ export function TodayPage() {
       return;
     }
     setInputError(null);
-    createHabitMutation.mutate({
-      name: parsed.data.name,
-      description: newHabitDesc.trim(),
-      type: 'habit',
-      goalId: selectedGoalId || null,
-    });
+    if (editingHabitId) {
+      updateHabitMutation.mutate({
+        id: editingHabitId,
+        payload: {
+          name: parsed.data.name,
+          description: newHabitDesc.trim(),
+          goalId: selectedGoalId || null,
+        },
+      });
+    } else {
+      createHabitMutation.mutate({
+        name: parsed.data.name,
+        description: newHabitDesc.trim(),
+        type: 'habit',
+        goalId: selectedGoalId || null,
+      });
+    }
   }
+
+  useEffect(() => {
+    const editId = searchParams.get('editHabit');
+    if (editId && habitsQuery.data) {
+      const target = habitsQuery.data.find((h) => h.id === editId);
+      if (target) {
+        setEditingHabitId(target.id);
+        setNewHabitName(target.name);
+        setNewHabitDesc(target.description ?? '');
+        setSelectedGoalId(target.goalId ?? '');
+        setInputError(null);
+      }
+      setSearchParams({}, { replace: true });
+    }
+  }, [searchParams, setSearchParams, habitsQuery.data]);
 
   const activeHabits = useMemo(
     () => (habitsQuery.data ?? []).filter((h) => h.archivedAt === null),
@@ -357,14 +412,31 @@ export function TodayPage() {
                     }}
                   />
                 </div>
-                <Button
-                  type="submit"
-                  disabled={!online}
-                  loading={createHabitMutation.isPending}
-                >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>Add Habit</span>
-                </Button>
+                <div className="flex gap-2">
+                  {editingHabitId && (
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      onClick={() => {
+                        setEditingHabitId(null);
+                        setNewHabitName('');
+                        setNewHabitDesc('');
+                        setSelectedGoalId('');
+                        setInputError(null);
+                      }}
+                    >
+                      Cancel
+                    </Button>
+                  )}
+                  <Button
+                    type="submit"
+                    disabled={!online}
+                    loading={createHabitMutation.isPending || updateHabitMutation.isPending}
+                  >
+                    <Plus className="h-4 w-4" aria-hidden="true" />
+                    <span>{editingHabitId ? 'Update Habit' : 'Add Habit'}</span>
+                  </Button>
+                </div>
               </div>
               <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Input

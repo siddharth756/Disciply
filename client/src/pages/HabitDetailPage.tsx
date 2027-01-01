@@ -112,14 +112,10 @@ export function HabitDetailPage() {
           </Button>
           <Button
             variant="secondary"
-            onClick={() => {
-              setNewName(data.habit.name);
-              setNewDesc(data.habit.description ?? '');
-              setRenameOpen(true);
-            }}
+            onClick={() => navigate(`/?editHabit=${data.habit.id}`)}
           >
             <Pencil className="h-4 w-4" aria-hidden="true" />
-            <span>Rename</span>
+            <span>Edit</span>
           </Button>
           <Button
             variant="secondary"
