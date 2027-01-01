@@ -268,9 +268,9 @@ export function VisionPage() {
                   )}
 
                   {goal.targetDate && (
-                    <p className="text-xs font-medium text-[var(--ink-muted)]">
+                    <span className="inline-flex items-center rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--accent)]">
                       Target: {formatDisplayDate(goal.targetDate)}
-                    </p>
+                    </span>
                   )}
 
                   <div className="pt-2">
