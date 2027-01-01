@@ -310,7 +310,7 @@ export function VisionPage() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] pt-3">
+                <div className="grid grid-cols-2 gap-2 border-t border-[var(--border)] pt-3 sm:flex sm:items-center sm:justify-end">
                   <Button
                     variant="secondary"
                     onClick={() => {
