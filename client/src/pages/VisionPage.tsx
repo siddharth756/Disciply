@@ -137,8 +137,8 @@ export function VisionPage() {
           Add Vision Goal
         </h2>
         <form onSubmit={handleCreate} className="space-y-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div className="sm:col-span-2">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
+            <div className="flex-1">
               <Input
                 aria-label="Goal title"
                 placeholder="Goal title (e.g. Increase Weight & Gym Body)"
@@ -158,7 +158,7 @@ export function VisionPage() {
                 aria-label="Target date (optional)"
                 value={targetDate}
                 onChange={(e) => setTargetDate(e.target.value)}
-                className="min-h-[42px] w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
+                className="min-h-[42px] w-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 text-sm text-[var(--ink)]"
               />
             </div>
           </div>
