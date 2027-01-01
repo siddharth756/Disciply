@@ -313,18 +313,6 @@ export function VisionPage() {
                 <div className="flex flex-wrap items-center justify-end gap-2 border-t border-[var(--border)] pt-3">
                   <Button
                     variant="secondary"
-                    onClick={() =>
-                      updateMutation.mutate({
-                        id: goal.id,
-                        payload: { status: isAchieved ? 'active' : 'achieved' },
-                      })
-                    }
-                  >
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                    <span>{isAchieved ? 'Reopen' : 'Mark Achieved'}</span>
-                  </Button>
-                  <Button
-                    variant="secondary"
                     onClick={() => {
                       setEditingGoalId(goal.id);
                       setTitle(goal.title);
