@@ -41,7 +41,10 @@ export async function overviewStatsHandler(
 
     const today = getTodayInTimezone(user.timezone, getClock(req));
     const allHabits = habitDocs.map(toHabitDto);
-    const filteredHabits = typeFilter ? allHabits.filter((h) => h.type === typeFilter) : allHabits;
+    const filteredHabits =
+      typeFilter === 'rule'
+        ? allHabits.filter((h) => h.type === 'rule')
+        : allHabits.filter((h) => h.type !== 'rule');
     const stats = computeOverviewStats(
       filteredHabits,
       logDocs.map(toLogDto),
