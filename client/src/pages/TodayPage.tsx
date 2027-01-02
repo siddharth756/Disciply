@@ -525,7 +525,7 @@ export function TodayPage() {
                     {groups.map((grp) => (
                       <div key={grp.id} className="space-y-2.5">
                         <h3 className="inline-flex items-center rounded-md border border-[var(--accent)]/30 bg-[var(--accent)]/10 px-2.5 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--accent)]">
-                          {grp.title}
+                          {grp.title} ({grp.items.length})
                         </h3>
                         <div className="space-y-3">
                           {grp.items.map((habit, idx) => {
